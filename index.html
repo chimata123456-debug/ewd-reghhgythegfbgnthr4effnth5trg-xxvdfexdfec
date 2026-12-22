@@ -1883,11 +1883,20 @@
                 openButton.className = "secondary-button";
                 openButton.type = "button";
                 openButton.textContent = "Mở";
-                openButton.addEventListener("click", function () {
-                    storyData = JSON.parse(JSON.stringify(savedStory));
-                    renderLoadedStory();
-                    showScreen(readerScreen);
-                });
+openButton.addEventListener("click", async function () {
+    storyData = JSON.parse(JSON.stringify(savedStory));
+
+    if (!Array.isArray(storyData.chapters) || storyData.chapters.length === 0) {
+        showWorldMessage("AI đang tạo chương mở đầu cho thế giới này...");
+        await generateNextScene(
+            "Hãy viết cảnh mở đầu giàu không khí và giàu kịch tính, đúng thể loại đã thiết lập: khoảnh khắc hoặc biến cố đầu tiên kéo Trung và Ngọc đối diện trực tiếp với nhau, tạo ấn tượng mạnh và một lựa chọn mở đầu đầy sức hút."
+        );
+        return;
+    }
+
+    renderLoadedStory();
+    showScreen(readerScreen);
+});
 
                 const deleteButton = document.createElement("button");
                 deleteButton.className = "secondary-button";
