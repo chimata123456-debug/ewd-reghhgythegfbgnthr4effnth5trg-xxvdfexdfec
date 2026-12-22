@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090b14">
+    <title>Vết Sao Trong Bóng Tối</title>
+
+    <!-- Firebase SDK: Auth + Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        :root {
+            --background-deep: #090b14;
+            --background-panel: #111524;
+            --background-panel-soft: #171c2d;
+            --background-input: #0d1120;
+            --border-color: rgba(173, 197, 255, 0.16);
+            --border-active: rgba(128, 170, 255, 0.65);
+            --text-primary: #f0f4ff;
+            --text-secondary: #aeb9d5;
+            --text-muted: #707c9b;
+            --accent-blue: #85b7ff;
+            --accent-blue-dark: #477fce;
+            --accent-violet: #bc9cff;
+            --accent-gold: #f2ca7e;
+            --danger-color: #ff8694;
+            --success-color: #8ddfb1;
+            --shadow-large: 0 24px 70px rgba(0, 0, 0, 0.4);
+            --shadow-soft: 0 12px 35px rgba(0, 0, 0, 0.24);
+            --font-story: Georgia, "Times New Roman", serif;
+            --font-interface: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            min-height: 100%;
+            background: var(--background-deep);
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-primary);
+            background:
+                radial-gradient(circle at 14% 4%, rgba(83, 114, 188, 0.18), transparent 28rem),
+                radial-gradient(circle at 88% 88%, rgba(114, 67, 162, 0.15), transparent 31rem),
+                var(--background-deep);
+            font-family: var(--font-interface);
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible {
+            outline: 3px solid rgba(133, 183, 255, 0.42);
+            outline-offset: 3px;
+        }
+
+        .star-field {
+            position: fixed;
+            z-index: -1;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: 0.42;
+        }
+
+        .star-field::before,
+        .star-field::after {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            content: "";
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow:
+                8vw 14vh #ffffff,
+                20vw 8vh #a9c8ff,
+                30vw 25vh #ffffff,
+                43vw 9vh #d8c8ff,
+                56vw 21vh #ffffff,
+                69vw 7vh #a9c8ff,
+                82vw 22vh #ffffff,
+                94vw 11vh #ffffff,
+                13vw 47vh #c5dcff,
+                25vw 68vh #ffffff,
+                38vw 54vh #ffffff,
+                51vw 72vh #b9a6ff,
+                64vw 45vh #ffffff,
+                78vw 65vh #a9c8ff,
+                91vw 48vh #ffffff,
+                5vw 87vh #ffffff,
+                18vw 93vh #d8c8ff,
+                47vw 91vh #ffffff,
+                70vw 87vh #ffffff,
+                88vw 94vh #a9c8ff;
+            animation: twinkle 7s ease-in-out infinite alternate;
+        }
+
+        .star-field::after {
+            top: 11vh;
+            left: 17vw;
+            opacity: 0.46;
+            transform: scale(0.7);
+            animation-delay: -2.5s;
+        }
+
+        @keyframes twinkle {
+            from {
+                opacity: 0.25;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 0.9;
+                transform: scale(1.2);
+            }
+        }
+
+        .application-shell {
+            width: min(100% - 32px, 1100px);
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 28px 0 50px;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .brand-emblem {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            color: var(--accent-gold);
+            border: 1px solid rgba(242, 202, 126, 0.48);
+            border-radius: 50%;
+            background: rgba(242, 202, 126, 0.07);
+            font-size: 1.2rem;
+            box-shadow: inset 0 0 18px rgba(242, 202, 126, 0.1);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .brand-title {
+            font-family: var(--font-story);
+            font-size: 1.16rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+        }
+
+        .brand-subtitle {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .account-status {
+            min-height: 24px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-align: right;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .api-key-button {
+            padding: 8px 11px;
+            color: var(--accent-gold);
+            border: 1px solid rgba(242, 202, 126, 0.35);
+            border-radius: 9px;
+            background: rgba(242, 202, 126, 0.06);
+            font-size: 0.78rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .api-key-button:hover {
+            border-color: rgba(242, 202, 126, 0.7);
+            background: rgba(242, 202, 126, 0.13);
+        }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px);
+        }
+
+        .screen.active {
+            display: block;
+            animation: reveal-screen 0.48s ease forwards;
+        }
+
+        @keyframes reveal-screen {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .authentication-layout {
+            display: grid;
+            min-height: calc(100vh - 150px);
+            place-items: center;
+        }
+
+        .authentication-panel,
+        .world-panel,
+        .reader-layout {
+            border: 1px solid var(--border-color);
+            background: linear-gradient(145deg, rgba(23, 28, 45, 0.92), rgba(12, 15, 27, 0.94));
+            box-shadow: var(--shadow-large);
+            backdrop-filter: blur(12px);
+        }
+
+        .authentication-panel {
+            width: min(100%, 500px);
+            padding: clamp(28px, 6vw, 52px);
+            border-radius: 24px;
+        }
+
+        .eyebrow {
+            margin: 0 0 12px;
+            color: var(--accent-gold);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        .screen-title {
+            margin: 0;
+            font-family: var(--font-story);
+            font-size: clamp(2rem, 6vw, 3.25rem);
+            font-weight: 500;
+            line-height: 1.12;
+        }
+
+        .screen-description {
+            max-width: 640px;
+            margin: 18px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+            line-height: 1.75;
+        }
+
+        .authentication-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 32px 0 24px;
+            padding: 5px;
+            border: 1px solid var(--border-color);
+            border-radius: 13px;
+            background: rgba(5, 7, 14, 0.45);
+        }
+
+        .authentication-tab {
+            padding: 11px 12px;
+            color: var(--text-secondary);
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            font-size: 0.9rem;
+            transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .authentication-tab.active {
+            color: var(--text-primary);
+            background: linear-gradient(135deg, rgba(75, 123, 202, 0.7), rgba(100, 71, 171, 0.62));
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.26);
+        }
+
+        .authentication-form {
+            display: none;
+        }
+
+        .authentication-form.active {
+            display: block;
+            animation: soft-appear 0.3s ease;
+        }
+
+        @keyframes soft-appear {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-bottom: 18px;
+        }
+
+        .field-label {
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .text-field,
+        .story-idea-field,
+        .free-action-field {
+            width: 100%;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--background-input);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .text-field {
+            min-height: 48px;
+            padding: 12px 14px;
+        }
+
+        .text-field::placeholder,
+        .story-idea-field::placeholder,
+        .free-action-field::placeholder {
+            color: var(--text-muted);
+        }
+
+        .text-field:hover,
+        .story-idea-field:hover,
+        .free-action-field:hover {
+            border-color: rgba(173, 197, 255, 0.32);
+        }
+
+        .text-field:focus,
+        .story-idea-field:focus,
+        .free-action-field:focus {
+            border-color: var(--border-active);
+            background: rgba(16, 23, 43, 0.96);
+            box-shadow: 0 0 0 4px rgba(86, 135, 224, 0.1);
+            outline: none;
+        }
+
+        .primary-button,
+        .secondary-button,
+        .suggestion-button,
+        .illustration-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 48px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: transform 0.2s ease, filter 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .primary-button:hover,
+        .secondary-button:hover,
+        .suggestion-button:hover,
+        .illustration-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .primary-button:active,
+        .secondary-button:active,
+        .suggestion-button:active,
+        .illustration-button:active {
+            transform: translateY(0);
+        }
+
+        .primary-button {
+            width: 100%;
+            padding: 12px 18px;
+            color: #07101f;
+            border: 0;
+            background: linear-gradient(135deg, #9dc8ff, #b59aff);
+            box-shadow: 0 10px 24px rgba(85, 120, 205, 0.26);
+        }
+
+        .primary-button:hover {
+            filter: brightness(1.08);
+        }
+
+        .form-message {
+            min-height: 20px;
+            margin: 16px 0 0;
+            color: var(--danger-color);
+            font-size: 0.82rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .world-panel {
+            max-width: 900px;
+            margin: 28px auto 0;
+            padding: clamp(24px, 5vw, 44px);
+            border-radius: 24px;
+        }
+
+        .character-selection {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin: 34px 0 30px;
+        }
+
+        .character-choice {
+            position: relative;
+            display: block;
+            cursor: pointer;
+        }
+
+        .character-choice input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .character-card {
+            min-height: 210px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            background:
+                linear-gradient(160deg, rgba(121, 169, 255, 0.08), transparent 55%),
+                rgba(8, 11, 22, 0.56);
+            transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .character-choice:hover .character-card {
+            border-color: rgba(151, 187, 255, 0.48);
+            transform: translateY(-3px);
+        }
+
+        .character-choice input:checked + .character-card {
+            border-color: var(--accent-blue);
+            background:
+                linear-gradient(160deg, rgba(121, 169, 255, 0.2), rgba(163, 122, 255, 0.11)),
+                rgba(8, 11, 22, 0.78);
+            box-shadow: 0 0 0 4px rgba(133, 183, 255, 0.1), var(--shadow-soft);
+        }
+
+        .character-role {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 5px 9px;
+            color: var(--accent-gold);
+            border: 1px solid rgba(242, 202, 126, 0.26);
+            border-radius: 999px;
+            background: rgba(242, 202, 126, 0.07);
+            font-size: 0.71rem;
+            font-weight: 700;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+        }
+
+        .character-name {
+            margin: 0;
+            font-family: var(--font-story);
+            font-size: 1.55rem;
+            font-weight: 500;
+            line-height: 1.28;
+        }
+
+        .character-traits {
+            margin: 14px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .story-idea-field {
+            min-height: 128px;
+            padding: 15px;
+            resize: vertical;
+            line-height: 1.65;
+        }
+
+        .world-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin-top: 22px;
+        }
+
+        .world-actions .primary-button {
+            flex: 1 1 260px;
+        }
+
+        .secondary-button {
+            flex: 1 1 230px;
+            padding: 12px 18px;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.035);
+        }
+
+        .secondary-button:hover {
+            border-color: rgba(173, 197, 255, 0.5);
+            background: rgba(133, 183, 255, 0.1);
+        }
+
+        .continue-journey-button[hidden] {
+            display: none;
+        }
+
+        .world-message {
+            min-height: 20px;
+            margin: 16px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .reader-layout {
+            overflow: hidden;
+            border-radius: 24px;
+        }
+
+        .reader-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(5, 8, 17, 0.42);
+        }
+
+        .chapter-information {
+            min-width: 0;
+        }
+
+        .chapter-label {
+            display: block;
+            margin-bottom: 3px;
+            color: var(--accent-gold);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .chapter-title {
+            overflow: hidden;
+            margin: 0;
+            font-family: var(--font-story);
+            font-size: 1.12rem;
+            font-weight: 500;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .quiet-button {
+            padding: 8px 10px;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .quiet-button:hover {
+            color: var(--text-primary);
+            border-color: var(--border-color);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .reader-content {
+            padding: clamp(18px, 4vw, 42px);
+        }
+
+        .illustration-area {
+            display: none;
+            overflow: hidden;
+            aspect-ratio: 16 / 8;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+            border-radius: 17px;
+            background:
+                radial-gradient(circle at 70% 25%, rgba(137, 184, 255, 0.42), transparent 16%),
+                linear-gradient(140deg, #17213e, #121328 55%, #2b173c);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .illustration-area.visible {
+            display: grid;
+            place-items: center;
+            animation: soft-appear 0.45s ease;
+        }
+
+        .illustration-image {
+            display: none;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .illustration-placeholder {
+            display: flex;
+            max-width: 460px;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 30px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .illustration-placeholder-icon {
+            color: var(--accent-gold);
+            font-size: 2rem;
+        }
+
+        .illustration-placeholder p {
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .story-scroll-area {
+            max-height: 48vh;
+            min-height: 250px;
+            overflow-y: auto;
+            padding: 5px 18px 5px 4px;
+            scrollbar-color: rgba(133, 183, 255, 0.5) transparent;
+            scrollbar-width: thin;
+        }
+
+        .story-scroll-area::-webkit-scrollbar {
+            width: 7px;
+        }
+
+        .story-scroll-area::-webkit-scrollbar-thumb {
+            border-radius: 99px;
+            background: rgba(133, 183, 255, 0.4);
+        }
+
+        .story-history {
+            font-family: var(--font-story);
+            font-size: clamp(1.06rem, 2.4vw, 1.22rem);
+            line-height: 1.92;
+        }
+
+        .story-history p {
+            margin: 0 0 1.3em;
+        }
+
+        .story-history p:last-child {
+            margin-bottom: 0;
+        }
+
+        .story-history .dialogue {
+            color: #e3eaff;
+        }
+
+        .story-history .narrator-note {
+            color: var(--accent-violet);
+            font-style: italic;
+        }
+
+        .reader-divider {
+            height: 1px;
+            margin: 30px 0 24px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+        }
+
+        .illustration-button {
+            width: 100%;
+            margin-bottom: 24px;
+            padding: 12px 18px;
+            color: var(--accent-gold);
+            border: 1px solid rgba(242, 202, 126, 0.35);
+            background: rgba(242, 202, 126, 0.06);
+        }
+
+        .illustration-button:hover {
+            border-color: rgba(242, 202, 126, 0.7);
+            background: rgba(242, 202, 126, 0.12);
+        }
+
+        .interaction-heading {
+            margin: 0 0 13px;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 11px;
+            margin-bottom: 17px;
+        }
+
+        .suggestion-button {
+            min-height: 80px;
+            padding: 13px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.025);
+            font-size: 0.84rem;
+            font-weight: 500;
+            line-height: 1.45;
+            text-align: left;
+        }
+
+        .suggestion-button:hover {
+            color: var(--text-primary);
+            border-color: rgba(133, 183, 255, 0.56);
+            background: rgba(100, 145, 222, 0.1);
+        }
+
+        .free-action-row {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .free-action-field {
+            min-height: 54px;
+            padding: 14px;
+            resize: none;
+            line-height: 1.5;
+        }
+
+        .send-action-button {
+            min-width: 116px;
+            padding: 12px 16px;
+            color: #07101f;
+            border: 0;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #9dc8ff, #b59aff);
+            font-weight: 800;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .send-action-button:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+        }
+
+        .send-action-button:active {
+            transform: translateY(0);
+        }
+
+        .reader-message {
+            min-height: 19px;
+            margin: 12px 0 0;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            z-index: 20;
+            display: none;
+            inset: 0;
+            place-items: center;
+            padding: 22px;
+            background: rgba(4, 6, 13, 0.75);
+            backdrop-filter: blur(7px);
+        }
+
+        .loading-overlay.visible {
+            display: grid;
+        }
+
+        .loading-card {
+            width: min(100%, 360px);
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            background: var(--background-panel);
+            box-shadow: var(--shadow-large);
+            text-align: center;
+        }
+
+        .loading-orbit {
+            width: 42px;
+            height: 42px;
+            margin: 0 auto 18px;
+            border: 3px solid rgba(133, 183, 255, 0.2);
+            border-top-color: var(--accent-blue);
+            border-right-color: var(--accent-violet);
+            border-radius: 50%;
+            animation: rotate-orbit 1s linear infinite;
+        }
+
+        @keyframes rotate-orbit {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-card p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .api-key-modal {
+            position: fixed;
+            z-index: 30;
+            display: none;
+            inset: 0;
+            place-items: center;
+            padding: 20px;
+            background: rgba(4, 6, 13, 0.78);
+            backdrop-filter: blur(8px);
+        }
+
+        .api-key-modal.visible {
+            display: grid;
+        }
+
+        .api-key-modal-card {
+            width: min(100%, 500px);
+            padding: 28px;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            background: var(--background-panel);
+            box-shadow: var(--shadow-large);
+        }
+
+        .api-key-modal-title {
+            margin: 0;
+            font-family: var(--font-story);
+            font-size: 1.6rem;
+            font-weight: 500;
+        }
+
+        .api-key-modal-description {
+            margin: 12px 0 20px;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            line-height: 1.65;
+        }
+
+        .api-key-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .api-key-actions .primary-button,
+        .api-key-actions .secondary-button {
+            flex: 1 1 150px;
+            width: auto;
+        }
+
+        .api-key-status {
+            min-height: 20px;
+            margin: 15px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 680px) {
+            .application-shell {
+                width: min(100% - 22px, 1100px);
+                padding-top: 16px;
+            }
+
+            .brand-header {
+                align-items: flex-start;
+                margin-bottom: 18px;
+            }
+
+            .header-actions {
+                align-items: flex-end;
+                flex-direction: column-reverse;
+            }
+
+            .account-status {
+                max-width: 110px;
+                font-size: 0.74rem;
+            }
+
+            .character-selection,
+            .suggestion-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .character-card {
+                min-height: auto;
+            }
+
+            .reader-topbar {
+                padding: 15px;
+            }
+
+            .reader-content {
+                padding: 18px;
+            }
+
+            .story-scroll-area {
+                max-height: 43vh;
+                padding-right: 10px;
+            }
+
+            .free-action-row {
+                flex-direction: column;
+            }
+
+            .send-action-button {
+                min-height: 48px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="star-field" aria-hidden="true"></div>
+
+    <main class="application-shell">
+        <header class="brand-header">
+            <a class="brand" href="#" aria-label="Vết Sao Trong Bóng Tối">
+                <span class="brand-emblem">✦</span>
+                <span class="brand-text">
+                    <span class="brand-title">Vết Sao Trong Bóng Tối</span>
+                    <span class="brand-subtitle">Interactive Fiction</span>
+                </span>
+            </a>
+
+            <div class="header-actions">
+                <div class="account-status" id="accountStatus">
+                    Chưa đăng nhập
+                </div>
+
+                <button class="api-key-button" id="openApiKeyModalButton" type="button">
+                    ⚙ API AI
+                </button>
+            </div>
+        </header>
+
+        <!-- Màn hình 1: Tài khoản -->
+        <section class="screen active" id="authenticationScreen" aria-labelledby="authenticationTitle">
+            <div class="authentication-layout">
+                <div class="authentication-panel">
+                    <p class="eyebrow">Khởi đầu hành trình</p>
+                    <h1 class="screen-title" id="authenticationTitle">Bước vào vùng sao lạ.</h1>
+                    <p class="screen-description">
+                        Đăng nhập để lưu lại mọi lựa chọn, mọi bí mật và những khoảnh khắc chỉ thuộc về hai người.
+                    </p>
+
+                    <div class="authentication-tabs" role="tablist" aria-label="Tài khoản">
+                        <button
+                            class="authentication-tab active"
+                            id="loginTab"
+                            type="button"
+                            role="tab"
+                            aria-selected="true"
+                            aria-controls="loginForm"
+                        >
+                            Đăng nhập
+                        </button>
+
+                        <button
+                            class="authentication-tab"
+                            id="registerTab"
+                            type="button"
+                            role="tab"
+                            aria-selected="false"
+                            aria-controls="registerForm"
+                        >
+                            Đăng ký
+                        </button>
+                    </div>
+
+                    <form class="authentication-form active" id="loginForm" novalidate>
+                        <div class="field-group">
+                            <label class="field-label" for="loginUsername">Tên đăng nhập</label>
+                            <input
+                                class="text-field"
+                                id="loginUsername"
+                                name="loginUsername"
+                                type="text"
+                                autocomplete="username"
+                                placeholder="Nhập tên đăng nhập"
+                                required
+                            >
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="loginPassword">Mật khẩu</label>
+                            <input
+                                class="text-field"
+                                id="loginPassword"
+                                name="loginPassword"
+                                type="password"
+                                autocomplete="current-password"
+                                placeholder="Nhập mật khẩu"
+                                required
+                            >
+                        </div>
+
+                        <button class="primary-button" type="submit">
+                            Mở cánh cổng
+                        </button>
+                    </form>
+
+                    <form class="authentication-form" id="registerForm" novalidate>
+                        <div class="field-group">
+                            <label class="field-label" for="registerUsername">Tên đăng nhập</label>
+                            <input
+                                class="text-field"
+                                id="registerUsername"
+                                name="registerUsername"
+                                type="text"
+                                autocomplete="username"
+                                placeholder="Chọn tên đăng nhập"
+                                required
+                            >
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="registerPassword">Mật khẩu</label>
+                            <input
+                                class="text-field"
+                                id="registerPassword"
+                                name="registerPassword"
+                                type="password"
+                                autocomplete="new-password"
+                                placeholder="Tạo mật khẩu"
+                                required
+                            >
+                        </div>
+
+                        <button class="primary-button" type="submit">
+                            Tạo hành trình mới
+                        </button>
+                    </form>
+
+                    <p class="form-message" id="authenticationMessage" aria-live="polite"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Màn hình 2: Khởi tạo thế giới -->
+        <section class="screen" id="worldSetupScreen" aria-labelledby="worldSetupTitle">
+            <div class="world-panel">
+                <p class="eyebrow">Điểm xuất phát</p>
+                <h1 class="screen-title" id="worldSetupTitle">Chọn người bạn sẽ trở thành.</h1>
+                <p class="screen-description">
+                    Vũ trụ sẽ ghi nhớ lựa chọn này. Cả hai nhân vật đều là người trưởng thành trong một thế giới hoàn toàn hư cấu.
+                </p>
+
+                <div class="character-selection" role="radiogroup" aria-label="Chọn nhân vật nhập vai">
+                    <label class="character-choice">
+                        <input
+                            id="trungRole"
+                            name="selectedRole"
+                            type="radio"
+                            value="Lê Nho Đức Trung"
+                            checked
+                        >
+                        <span class="character-card">
+                            <span class="character-role">Top · Người bảo vệ</span>
+                            <span class="character-name">Lê Nho Đức Trung</span>
+                            <span class="character-traits">
+                                Điềm tĩnh giữa hiểm nguy, mạnh mẽ khi cần ra tay và luôn chủ động dang tay che chở người mình chọn.
+                            </span>
+                        </span>
+                    </label>
+
+                    <label class="character-choice">
+                        <input
+                            id="ngocRole"
+                            name="selectedRole"
+                            type="radio"
+                            value="Nguyễn Trọng Bảo Ngọc"
+                        >
+                        <span class="character-card">
+                            <span class="character-role">Bot · Kẻ dẫn đường</span>
+                            <span class="character-name">Nguyễn Trọng Bảo Ngọc</span>
+                            <span class="character-traits">
+                                Nhanh nhẹn, sắc sảo và linh hoạt; luôn tìm được con đường không ai khác nhìn thấy.
+                            </span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label" for="worldIdea">
+                        Ý tưởng sơ bộ cho thế giới của bạn
+                    </label>
+                    <textarea
+                        class="story-idea-field"
+                        id="worldIdea"
+                        name="worldIdea"
+                        placeholder="Ví dụ: Một hành tinh đại dương bị bao phủ bởi những thành phố nổi, nơi hai người phải truy tìm tín hiệu cầu cứu từ một con tàu mất tích..."
+                    ></textarea>
+                </div>
+
+                <div class="world-actions">
+                    <button class="primary-button" id="generateWorldButton" type="button">
+                        ✦ AI Tự Tạo Thế Giới
+                    </button>
+
+                    <button
+                        class="secondary-button continue-journey-button"
+                        id="continueJourneyButton"
+                        type="button"
+                        hidden
+                    >
+                        Tiếp tục hành trình cũ
+                    </button>
+                </div>
+
+                <p class="world-message" id="worldMessage" aria-live="polite">
+                    AI sẽ xây dựng bối cảnh, mở đầu câu chuyện và khoảnh khắc định mệnh đầu tiên.
+                </p>
+            </div>
+        </section>
+
+        <!-- Màn hình 3: Đọc và tương tác -->
+        <section class="screen" id="readerScreen" aria-labelledby="chapterTitle">
+            <div class="reader-layout">
+                <div class="reader-topbar">
+                    <div class="chapter-information">
+                        <span class="chapter-label">Hành trình đang diễn ra</span>
+                        <h1 class="chapter-title" id="chapterTitle">Chương mở đầu</h1>
+                    </div>
+
+                    <button class="quiet-button" id="returnToWorldButton" type="button">
+                        Đổi thế giới
+                    </button>
+                </div>
+
+                <div class="reader-content">
+                    <div
+                        class="illustration-area"
+                        id="illustrationArea"
+                        aria-label="Khung ảnh minh họa cảnh truyện"
+                    >
+                        <img
+                            class="illustration-image"
+                            id="illustrationImage"
+                            src=""
+                            alt="Ảnh minh họa cảnh truyện được AI tạo"
+                        >
+
+                        <div class="illustration-placeholder" id="illustrationPlaceholder">
+                            <span class="illustration-placeholder-icon">✧</span>
+                            <p>
+                                Minh họa sẽ xuất hiện ở đây khi AI hoàn tất bức tranh cho khoảnh khắc hiện tại.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="story-scroll-area" id="storyScrollArea">
+                        <article class="story-history" id="storyHistory">
+                            <p class="narrator-note">
+                                Câu chuyện của bạn đang chờ được khởi tạo.
+                            </p>
+                        </article>
+                    </div>
+
+                    <div class="reader-divider"></div>
+
+                    <button class="illustration-button" id="generateIllustrationButton" type="button">
+                        🎨 Vẽ minh họa cảnh này (AI)
+                    </button>
+
+                    <section class="interaction-area" aria-labelledby="interactionTitle">
+                        <h2 class="interaction-heading" id="interactionTitle">
+                            Bạn sẽ làm gì tiếp theo?
+                        </h2>
+
+                        <div class="suggestion-grid" id="suggestionGrid">
+                            <button class="suggestion-button" type="button" data-action="">
+                                Đợi AI khởi tạo các lựa chọn.
+                            </button>
+
+                            <button class="suggestion-button" type="button" data-action="">
+                                Đợi AI khởi tạo các lựa chọn.
+                            </button>
+
+                            <button class="suggestion-button" type="button" data-action="">
+                                Đợi AI khởi tạo các lựa chọn.
+                            </button>
+                        </div>
+
+                        <div class="free-action-row">
+                            <textarea
+                                class="free-action-field"
+                                id="freeActionField"
+                                rows="2"
+                                placeholder="Viết hành động hoặc lời thoại của bạn..."
+                            ></textarea>
+
+                            <button class="send-action-button" id="sendActionButton" type="button">
+                                Tiếp tục
+                            </button>
+                        </div>
+
+                        <p class="reader-message" id="readerMessage" aria-live="polite"></p>
+                    </section>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="loading-overlay" id="loadingOverlay" aria-live="assertive" aria-busy="true">
+        <div class="loading-card">
+            <div class="loading-orbit" aria-hidden="true"></div>
+            <p id="loadingText">Đang kết nối với những vì sao...</p>
+        </div>
+    </div>
+
+    <div class="api-key-modal" id="apiKeyModal" role="dialog" aria-modal="true" aria-labelledby="apiKeyModalTitle">
+        <div class="api-key-modal-card">
+            <p class="eyebrow">Thiết lập riêng tư</p>
+            <h2 class="api-key-modal-title" id="apiKeyModalTitle">Gemini API Key của bạn</h2>
+            <p class="api-key-modal-description">
+                Key chỉ được lưu trong trình duyệt và thiết bị này. Game không lưu key vào tài khoản hoặc Cloud Firestore.
+            </p>
+
+            <div class="field-group">
+                <label class="field-label" for="geminiApiKeyField">Gemini API Key</label>
+                <input
+                    class="text-field"
+                    id="geminiApiKeyField"
+                    type="password"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Dán Gemini API Key của bạn"
+                >
+            </div>
+
+            <div class="api-key-actions">
+                <button class="primary-button" id="saveApiKeyButton" type="button">Lưu trên thiết bị này</button>
+                <button class="secondary-button" id="clearApiKeyButton" type="button">Xóa API Key</button>
+                <button class="secondary-button" id="closeApiKeyModalButton" type="button">Đóng</button>
+            </div>
+
+            <p class="api-key-status" id="apiKeyStatus" aria-live="polite"></p>
+        </div>
+    </div>
+
+    <script>
+        /*
+         * Firebase Configuration
+         * Dán thông tin cấu hình Firebase của bạn vào đây trước khi chạy game.
+         */
+        const firebaseConfig = {
+  apiKey: "AIzaSyC0YGYt4WzvWbxGp2RmoL18648c-x9iA0s",
+  authDomain: "ngic-9db88.firebaseapp.com",
+  databaseURL: "https://ngic-9db88-default-rtdb.firebaseio.com",
+  projectId: "ngic-9db88",
+  storageBucket: "ngic-9db88.firebasestorage.app",
+  messagingSenderId: "422387638851",
+  appId: "1:422387638851:web:473eb3cca9b53f1e79eaf6",
+  measurementId: "G-E548V1G8CG"
+        };
+
+        let firebaseApplication = null;
+        let firebaseAuthentication = null;
+        let firebaseDatabase = null;
+        let currentUser = null;
+
+        let storyData = {
+            username: "",
+            role: "",
+            worldLore: "",
+            chapters: []
+        };
+
+        const authenticationScreen = document.getElementById("authenticationScreen");
+        const worldSetupScreen = document.getElementById("worldSetupScreen");
+        const readerScreen = document.getElementById("readerScreen");
+
+        const loginTab = document.getElementById("loginTab");
+        const registerTab = document.getElementById("registerTab");
+        const loginForm = document.getElementById("loginForm");
+        const registerForm = document.getElementById("registerForm");
+
+        const loginUsername = document.getElementById("loginUsername");
+        const loginPassword = document.getElementById("loginPassword");
+        const registerUsername = document.getElementById("registerUsername");
+        const registerPassword = document.getElementById("registerPassword");
+
+        const authenticationMessage = document.getElementById("authenticationMessage");
+        const accountStatus = document.getElementById("accountStatus");
+
+        const worldIdea = document.getElementById("worldIdea");
+        const continueJourneyButton = document.getElementById("continueJourneyButton");
+        const worldMessage = document.getElementById("worldMessage");
+
+        const chapterTitle = document.getElementById("chapterTitle");
+        const storyHistory = document.getElementById("storyHistory");
+        const storyScrollArea = document.getElementById("storyScrollArea");
+
+        const illustrationArea = document.getElementById("illustrationArea");
+        const illustrationImage = document.getElementById("illustrationImage");
+        const illustrationPlaceholder = document.getElementById("illustrationPlaceholder");
+
+        const loadingOverlay = document.getElementById("loadingOverlay");
+        const loadingText = document.getElementById("loadingText");
+
+        function firebaseConfigurationIsComplete() {
+            return Boolean(
+                firebaseConfig.apiKey &&
+                firebaseConfig.authDomain &&
+                firebaseConfig.projectId &&
+                firebaseConfig.appId
+            );
+        }
+
+        function initializeFirebase() {
+            if (!firebaseConfigurationIsComplete()) {
+                console.warn("Firebase chưa được cấu hình. Hãy điền firebaseConfig trước khi sử dụng.");
+                return false;
+            }
+
+            try {
+                if (firebase.apps.length === 0) {
+                    firebaseApplication = firebase.initializeApp(firebaseConfig);
+                } else {
+                    firebaseApplication = firebase.app();
+                }
+
+                firebaseAuthentication = firebaseApplication.auth();
+                firebaseDatabase = firebaseApplication.firestore();
+
+                return true;
+            } catch (error) {
+                console.error("Không thể khởi tạo Firebase:", error);
+                showAuthenticationMessage(
+                    "Không thể kết nối cơ sở dữ liệu. Hãy kiểm tra cấu hình Firebase."
+                );
+                return false;
+            }
+        }
+
+        function showScreen(screenToShow) {
+            const allScreens = [
+                authenticationScreen,
+                worldSetupScreen,
+                readerScreen
+            ];
+
+            allScreens.forEach(function (screen) {
+                screen.classList.remove("active");
+            });
+
+            screenToShow.classList.add("active");
+        }
+
+        function showLoading(message) {
+            loadingText.textContent = message;
+            loadingOverlay.classList.add("visible");
+        }
+
+        function hideLoading() {
+            loadingOverlay.classList.remove("visible");
+        }
+
+        function showAuthenticationMessage(message, isSuccessMessage = false) {
+            authenticationMessage.textContent = message;
+            authenticationMessage.style.color = isSuccessMessage
+                ? "var(--success-color)"
+                : "var(--danger-color)";
+        }
+
+        function showWorldMessage(message, isErrorMessage = false) {
+            worldMessage.textContent = message;
+            worldMessage.style.color = isErrorMessage
+                ? "var(--danger-color)"
+                : "var(--text-secondary)";
+        }
+
+        function normalizeUsername(username) {
+            return username
+                .trim()
+                .replace(/\s+/g, "")
+                .toLowerCase();
+        }
+
+        function createInternalEmailFromUsername(username) {
+            const cleanUsername = normalizeUsername(username);
+            return `${cleanUsername}@novelgame.app`;
+        }
+
+        function validateUsername(username) {
+            const cleanUsername = normalizeUsername(username);
+
+            if (!cleanUsername) {
+                return {
+                    isValid: false,
+                    message: "Vui lòng nhập tên đăng nhập."
+                };
+            }
+
+            if (cleanUsername.length < 3) {
+                return {
+                    isValid: false,
+                    message: "Tên đăng nhập cần có ít nhất 3 ký tự."
+                };
+            }
+
+            if (cleanUsername.includes("@")) {
+                return {
+                    isValid: false,
+                    message: "Tên đăng nhập không được chứa ký tự @."
+                };
+            }
+
+            return {
+                isValid: true,
+                message: ""
+            };
+        }
+
+        function translateAuthenticationError(error) {
+            const errorCode = error && error.code ? error.code : "";
+
+            const errorMessages = {
+                "auth/email-already-in-use": "Tên tài khoản đã tồn tại.",
+                "auth/invalid-email": "Tên đăng nhập không hợp lệ.",
+                "auth/user-not-found": "Không tìm thấy tài khoản này.",
+                "auth/wrong-password": "Sai mật khẩu.",
+                "auth/invalid-credential": "Tên đăng nhập hoặc mật khẩu không đúng.",
+                "auth/weak-password": "Mật khẩu phải từ 6 ký tự.",
+                "auth/too-many-requests": "Bạn đã thử quá nhiều lần. Vui lòng đợi một lát rồi thử lại.",
+                "auth/network-request-failed": "Không thể kết nối mạng. Vui lòng kiểm tra Internet.",
+                "auth/operation-not-allowed": "Phương thức đăng nhập này chưa được bật trong Firebase.",
+                "auth/internal-error": "Đã xảy ra lỗi hệ thống. Vui lòng thử lại."
+            };
+
+            return errorMessages[errorCode] || "Đã xảy ra lỗi. Vui lòng thử lại.";
+        }
+
+        function updateAccountStatus() {
+            if (!currentUser) {
+                accountStatus.textContent = "Chưa đăng nhập";
+                return;
+            }
+
+            const visibleUsername = storyData.username || currentUser.email.split("@")[0];
+            accountStatus.textContent = `Đang du hành: ${visibleUsername}`;
+        }
+
+        function getSelectedRole() {
+            const selectedRoleInput = document.querySelector(
+                'input[name="selectedRole"]:checked'
+            );
+
+            if (!selectedRoleInput) {
+                return "";
+            }
+
+            return selectedRoleInput.value === "Lê Nho Đức Trung" ? "Trung" : "Ngọc";
+        }
+
+        function selectRoleInInterface(role) {
+            const trungRole = document.getElementById("trungRole");
+            const ngocRole = document.getElementById("ngocRole");
+
+            if (role === "Ngọc") {
+                ngocRole.checked = true;
+                return;
+            }
+
+            trungRole.checked = true;
+        }
+
+        function renderStoryHistory() {
+            storyHistory.innerHTML = "";
+
+            if (!Array.isArray(storyData.chapters) || storyData.chapters.length === 0) {
+                storyHistory.innerHTML = `
+                    <p class="narrator-note">
+                        Câu chuyện của bạn đang chờ được khởi tạo.
+                    </p>
+                `;
+                return;
+            }
+
+            storyData.chapters.forEach(function (chapter) {
+                const storyParagraph = document.createElement("p");
+                storyParagraph.textContent = chapter.text || "";
+                storyHistory.appendChild(storyParagraph);
+            });
+
+            requestAnimationFrame(function () {
+                storyScrollArea.scrollTop = storyScrollArea.scrollHeight;
+            });
+        }
+
+        function renderLatestIllustration() {
+            const chaptersWithIllustration = storyData.chapters.filter(function (chapter) {
+                return Boolean(chapter.imageUrl);
+            });
+
+            if (chaptersWithIllustration.length === 0) {
+                illustrationArea.classList.remove("visible");
+                illustrationImage.removeAttribute("src");
+                illustrationImage.style.display = "none";
+                illustrationPlaceholder.style.display = "flex";
+                return;
+            }
+
+            const latestIllustratedChapter = chaptersWithIllustration[
+                chaptersWithIllustration.length - 1
+            ];
+
+            illustrationArea.classList.add("visible");
+            illustrationImage.src = latestIllustratedChapter.imageUrl;
+            illustrationImage.style.display = "block";
+            illustrationPlaceholder.style.display = "none";
+        }
+
+        function renderLoadedStory() {
+            selectRoleInInterface(storyData.role);
+            worldIdea.value = storyData.worldLore || "";
+
+            if (storyData.worldLore) {
+                chapterTitle.textContent = "Hành trình tiếp diễn";
+            }
+
+            renderStoryHistory();
+            renderLatestIllustration();
+            updateAccountStatus();
+        }
+
+        function hasSavedJourney() {
+            return Boolean(
+                storyData.worldLore ||
+                (Array.isArray(storyData.chapters) && storyData.chapters.length > 0)
+            );
+        }
+
+        function updateContinueJourneyButton() {
+            continueJourneyButton.hidden = !hasSavedJourney();
+        }
+
+        async function saveStoryToFirebase() {
+            if (!currentUser || !firebaseDatabase) {
+                console.warn("Không thể lưu truyện vì chưa có người dùng đăng nhập.");
+                return false;
+            }
+
+            const userStoryReference = firebaseDatabase
+                .collection("users")
+                .doc(currentUser.uid);
+
+            const storyDocument = {
+                username: storyData.username,
+                role: storyData.role,
+                worldLore: storyData.worldLore,
+                chapters: storyData.chapters,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                await userStoryReference.set(storyDocument, { merge: true });
+                updateContinueJourneyButton();
+                return true;
+            } catch (error) {
+                console.error("Không thể lưu tiến độ truyện:", error);
+                showWorldMessage(
+                    "Không thể lưu hành trình lúc này. Vui lòng kiểm tra kết nối mạng.",
+                    true
+                );
+                return false;
+            }
+        }
+
+        async function loadStoryFromFirebase() {
+            if (!currentUser || !firebaseDatabase) {
+                return false;
+            }
+
+            const userStoryReference = firebaseDatabase
+                .collection("users")
+                .doc(currentUser.uid);
+
+            try {
+                const savedStoryDocument = await userStoryReference.get();
+
+                if (!savedStoryDocument.exists) {
+                    const usernameFromEmail = currentUser.email
+                        ? currentUser.email.split("@")[0]
+                        : "";
+
+                    storyData = {
+                        username: usernameFromEmail,
+                        role: "",
+                        worldLore: "",
+                        chapters: []
+                    };
+
+                    updateContinueJourneyButton();
+                    updateAccountStatus();
+                    return false;
+                }
+
+                const savedStory = savedStoryDocument.data();
+
+                storyData = {
+                    username: savedStory.username || "",
+                    role: savedStory.role || "",
+                    worldLore: savedStory.worldLore || "",
+                    chapters: Array.isArray(savedStory.chapters)
+                        ? savedStory.chapters.map(function (chapter) {
+                            return {
+                                text: chapter.text || "",
+                                imageUrl: chapter.imageUrl || ""
+                            };
+                        })
+                        : []
+                };
+
+                renderLoadedStory();
+                updateContinueJourneyButton();
+
+                return hasSavedJourney();
+            } catch (error) {
+                console.error("Không thể tải tiến độ truyện:", error);
+                showWorldMessage(
+                    "Không thể tải hành trình đã lưu. Vui lòng thử lại.",
+                    true
+                );
+                return false;
+            }
+        }
+
+        async function createNewUserDocument(username) {
+            storyData = {
+                username: username.trim(),
+                role: "",
+                worldLore: "",
+                chapters: []
+            };
+
+            await saveStoryToFirebase();
+            updateAccountStatus();
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            showAuthenticationMessage("");
+
+            if (!initializeFirebase()) {
+                showAuthenticationMessage(
+                    "Hãy điền firebaseConfig trước khi đăng ký tài khoản."
+                );
+                return;
+            }
+
+            const enteredUsername = registerUsername.value;
+            const enteredPassword = registerPassword.value;
+            const usernameValidation = validateUsername(enteredUsername);
+
+            if (!usernameValidation.isValid) {
+                showAuthenticationMessage(usernameValidation.message);
+                return;
+            }
+
+            if (enteredPassword.length < 6) {
+                showAuthenticationMessage("Mật khẩu phải từ 6 ký tự.");
+                return;
+            }
+
+            const internalEmail = createInternalEmailFromUsername(enteredUsername);
+
+            try {
+                showLoading("Đang tạo dấu ấn của bạn giữa các vì sao...");
+
+                const registrationResult = await firebaseAuthentication
+                    .createUserWithEmailAndPassword(internalEmail, enteredPassword);
+
+                currentUser = registrationResult.user;
+
+                await createNewUserDocument(enteredUsername);
+
+                registerForm.reset();
+                showAuthenticationMessage("Đăng ký thành công.", true);
+                showScreen(worldSetupScreen);
+                showWorldMessage(
+                    "Chọn nhân vật và để AI mở ra một vũ trụ chỉ dành cho hai người."
+                );
+            } catch (error) {
+                console.error("Lỗi đăng ký:", error);
+                showAuthenticationMessage(translateAuthenticationError(error));
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            showAuthenticationMessage("");
+
+            if (!initializeFirebase()) {
+                showAuthenticationMessage(
+                    "Hãy điền firebaseConfig trước khi đăng nhập."
+                );
+                return;
+            }
+
+            const enteredUsername = loginUsername.value;
+            const enteredPassword = loginPassword.value;
+            const usernameValidation = validateUsername(enteredUsername);
+
+            if (!usernameValidation.isValid) {
+                showAuthenticationMessage(usernameValidation.message);
+                return;
+            }
+
+            if (!enteredPassword) {
+                showAuthenticationMessage("Vui lòng nhập mật khẩu.");
+                return;
+            }
+
+            const internalEmail = createInternalEmailFromUsername(enteredUsername);
+
+            try {
+                showLoading("Đang tìm lại hành trình của bạn...");
+
+                const loginResult = await firebaseAuthentication
+                    .signInWithEmailAndPassword(internalEmail, enteredPassword);
+
+                currentUser = loginResult.user;
+
+                await loadStoryFromFirebase();
+
+                loginForm.reset();
+                showScreen(worldSetupScreen);
+
+                if (hasSavedJourney()) {
+                    showWorldMessage(
+                        "Hành trình cũ đã được tìm thấy. Bạn có thể tiếp tục hoặc tạo một thế giới mới."
+                    );
+                } else {
+                    showWorldMessage(
+                        "Chào mừng trở lại. Một hành trình mới đang chờ bạn."
+                    );
+                }
+            } catch (error) {
+                console.error("Lỗi đăng nhập:", error);
+                showAuthenticationMessage(translateAuthenticationError(error));
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function handleAuthenticationStateChanged(user) {
+            currentUser = user;
+
+            if (!user) {
+                storyData = {
+                    username: "",
+                    role: "",
+                    worldLore: "",
+                    chapters: []
+                };
+
+                updateAccountStatus();
+                updateContinueJourneyButton();
+                return;
+            }
+
+            await loadStoryFromFirebase();
+        }
+
+        async function signOutCurrentUser() {
+            if (!firebaseAuthentication) {
+                return;
+            }
+
+            try {
+                await firebaseAuthentication.signOut();
+                showScreen(authenticationScreen);
+                showAuthenticationMessage("Bạn đã đăng xuất.", true);
+            } catch (error) {
+                console.error("Không thể đăng xuất:", error);
+            }
+        }
+
+        function switchToLoginForm() {
+            loginTab.classList.add("active");
+            loginTab.setAttribute("aria-selected", "true");
+
+            registerTab.classList.remove("active");
+            registerTab.setAttribute("aria-selected", "false");
+
+            loginForm.classList.add("active");
+            registerForm.classList.remove("active");
+
+            showAuthenticationMessage("");
+        }
+
+        function switchToRegisterForm() {
+            registerTab.classList.add("active");
+            registerTab.setAttribute("aria-selected", "true");
+
+            loginTab.classList.remove("active");
+            loginTab.setAttribute("aria-selected", "false");
+
+            registerForm.classList.add("active");
+            loginForm.classList.remove("active");
+
+            showAuthenticationMessage("");
+        }
+
+        async function continueSavedJourney() {
+            if (!hasSavedJourney()) {
+                showWorldMessage("Chưa có hành trình nào để tiếp tục.", true);
+                return;
+            }
+
+            renderLoadedStory();
+            showScreen(readerScreen);
+        }
+
+        function addStoryChapter(text, imageUrl = "") {
+            if (!text || !text.trim()) {
+                return;
+            }
+
+            storyData.chapters.push({
+                text: text.trim(),
+                imageUrl: imageUrl
+            });
+
+            renderStoryHistory();
+            renderLatestIllustration();
+            saveStoryToFirebase();
+        }
+
+        function addImageToLatestStoryChapter(imageUrl) {
+            if (!imageUrl || !imageUrl.trim()) {
+                return;
+            }
+
+            if (!Array.isArray(storyData.chapters) || storyData.chapters.length === 0) {
+                return;
+            }
+
+            const latestChapterIndex = storyData.chapters.length - 1;
+
+            storyData.chapters[latestChapterIndex].imageUrl = imageUrl.trim();
+
+            renderLatestIllustration();
+            saveStoryToFirebase();
+        }
+
+        window.saveStoryToFirebase = saveStoryToFirebase;
+        window.loadStoryFromFirebase = loadStoryFromFirebase;
+        window.addStoryChapter = addStoryChapter;
+        window.addImageToLatestStoryChapter = addImageToLatestStoryChapter;
+        window.signOutCurrentUser = signOutCurrentUser;
+
+        loginTab.addEventListener("click", switchToLoginForm);
+        registerTab.addEventListener("click", switchToRegisterForm);
+
+        loginForm.addEventListener("submit", handleLogin);
+        registerForm.addEventListener("submit", handleRegister);
+
+        continueJourneyButton.addEventListener("click", continueSavedJourney);
+
+        if (initializeFirebase()) {
+            firebaseAuthentication.onAuthStateChanged(handleAuthenticationStateChanged);
+        }
+        let geminiApiKey = localStorage.getItem("novelGameGeminiApiKey") || "";
+        const GEMINI_MODEL_NAME = "gemini-2.5-flash";
+
+        let currentSceneImagePrompt = "";
+        let currentSuggestedChoices = [];
+
+        const generateWorldButton = document.getElementById("generateWorldButton");
+        const returnToWorldButton = document.getElementById("returnToWorldButton");
+        const generateIllustrationButton = document.getElementById("generateIllustrationButton");
+        const suggestionGrid = document.getElementById("suggestionGrid");
+        const freeActionField = document.getElementById("freeActionField");
+        const sendActionButton = document.getElementById("sendActionButton");
+        const readerMessage = document.getElementById("readerMessage");
+        const openApiKeyModalButton = document.getElementById("openApiKeyModalButton");
+        const apiKeyModal = document.getElementById("apiKeyModal");
+        const geminiApiKeyField = document.getElementById("geminiApiKeyField");
+        const saveApiKeyButton = document.getElementById("saveApiKeyButton");
+        const clearApiKeyButton = document.getElementById("clearApiKeyButton");
+        const closeApiKeyModalButton = document.getElementById("closeApiKeyModalButton");
+        const apiKeyStatus = document.getElementById("apiKeyStatus");
+
+        function geminiApiKeyIsConfigured() {
+            return Boolean(geminiApiKey.trim());
+        }
+
+        function showApiKeyStatus(message, isErrorMessage = false) {
+            apiKeyStatus.textContent = message;
+            apiKeyStatus.style.color = isErrorMessage
+                ? "var(--danger-color)"
+                : "var(--success-color)";
+        }
+
+        function openApiKeyModal(message = "") {
+            geminiApiKeyField.value = geminiApiKey;
+            apiKeyModal.classList.add("visible");
+
+            if (message) {
+                showApiKeyStatus(message, true);
+            } else if (geminiApiKeyIsConfigured()) {
+                showApiKeyStatus("Một API key đang được lưu trên thiết bị này.");
+            } else {
+                apiKeyStatus.textContent = "";
+            }
+
+            requestAnimationFrame(function () {
+                geminiApiKeyField.focus();
+            });
+        }
+
+        function closeApiKeyModal() {
+            apiKeyModal.classList.remove("visible");
+        }
+
+        function saveGeminiApiKey() {
+            const enteredApiKey = geminiApiKeyField.value.trim();
+
+            if (!enteredApiKey) {
+                showApiKeyStatus("Hãy dán Gemini API Key trước khi lưu.", true);
+                return;
+            }
+
+            geminiApiKey = enteredApiKey;
+            localStorage.setItem("novelGameGeminiApiKey", geminiApiKey);
+            showApiKeyStatus("Đã lưu API key trên thiết bị này.");
+        }
+
+        function clearGeminiApiKey() {
+            geminiApiKey = "";
+            geminiApiKeyField.value = "";
+            localStorage.removeItem("novelGameGeminiApiKey");
+            showApiKeyStatus("Đã xóa API key khỏi thiết bị này.");
+        }
+
+        function showReaderMessage(message, isErrorMessage = false) {
+            readerMessage.textContent = message;
+            readerMessage.style.color = isErrorMessage
+                ? "var(--danger-color)"
+                : "var(--text-muted)";
+        }
+
+        async function callGeminiApi(promptText, expectsJsonResponse = false) {
+            if (!geminiApiKeyIsConfigured()) {
+                openApiKeyModal("Hãy nhập Gemini API Key để dùng tính năng AI.");
+                throw new Error("Bạn chưa nhập Gemini API Key.");
+            }
+
+            const apiAddress =
+                `https://generativelanguage.googleapis.com/v1beta/models/` +
+                `${GEMINI_MODEL_NAME}:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+
+            const requestBody = {
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            {
+                                text: promptText
+                            }
+                        ]
+                    }
+                ],
+                generationConfig: {
+                    temperature: 0.9,
+                    topP: 0.95,
+                    maxOutputTokens: 4096
+                }
+            };
+
+            if (expectsJsonResponse) {
+                requestBody.generationConfig.responseMimeType = "application/json";
+            }
+
+            const response = await fetch(apiAddress, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(requestBody)
+            });
+
+            const responseData = await response.json();
+
+            if (!response.ok) {
+                const errorMessage =
+                    responseData &&
+                    responseData.error &&
+                    responseData.error.message
+                        ? responseData.error.message
+                        : "Không thể nhận phản hồi từ Gemini.";
+
+                throw new Error(errorMessage);
+            }
+
+            const generatedText =
+                responseData &&
+                responseData.candidates &&
+                responseData.candidates[0] &&
+                responseData.candidates[0].content &&
+                responseData.candidates[0].content.parts &&
+                responseData.candidates[0].content.parts[0] &&
+                responseData.candidates[0].content.parts[0].text
+                    ? responseData.candidates[0].content.parts[0].text
+                    : "";
+
+            if (!generatedText) {
+                throw new Error("Gemini không trả về nội dung câu chuyện.");
+            }
+
+            return generatedText.trim();
+        }
+
+        function removeMarkdownCodeFence(text) {
+            return text
+                .trim()
+                .replace(/^```json\s*/i, "")
+                .replace(/^```\s*/i, "")
+                .replace(/\s*```$/i, "")
+                .trim();
+        }
+
+        function parseGeminiJsonResponse(responseText) {
+            try {
+                return JSON.parse(removeMarkdownCodeFence(responseText));
+            } catch (error) {
+                console.error("Không thể đọc JSON Gemini trả về:", responseText);
+                throw new Error("AI trả về dữ liệu không đúng định dạng. Vui lòng thử lại.");
+            }
+        }
+
+        function sanitizeStoryChoices(choices) {
+            if (!Array.isArray(choices)) {
+                return [];
+            }
+
+            return choices
+                .filter(function (choice) {
+                    return typeof choice === "string" && choice.trim().length > 0;
+                })
+                .map(function (choice) {
+                    return choice.trim();
+                })
+                .slice(0, 3);
+        }
+
+        function renderSuggestedChoices(choices) {
+            currentSuggestedChoices = sanitizeStoryChoices(choices);
+            suggestionGrid.innerHTML = "";
+
+            const fallbackChoices = [
+                "Quan sát kỹ hiện trường trước khi hành động.",
+                "Trao đổi nhanh với người đồng hành về kế hoạch tiếp theo.",
+                "Tiến về phía tín hiệu bí ẩn đang gọi tên hai người."
+            ];
+
+            const choicesToShow =
+                currentSuggestedChoices.length === 3
+                    ? currentSuggestedChoices
+                    : fallbackChoices;
+
+            choicesToShow.forEach(function (choice) {
+                const suggestionButton = document.createElement("button");
+
+                suggestionButton.type = "button";
+                suggestionButton.className = "suggestion-button";
+                suggestionButton.dataset.action = choice;
+                suggestionButton.textContent = choice;
+
+                suggestionButton.addEventListener("click", function () {
+                    generateNextScene(choice);
+                });
+
+                suggestionGrid.appendChild(suggestionButton);
+            });
+        }
+
+        function getLatestStoryParagraphs() {
+            if (!Array.isArray(storyData.chapters)) {
+                return [];
+            }
+
+            return storyData.chapters
+                .slice(-5)
+                .map(function (chapter, chapterIndex) {
+                    return `Đoạn ${chapterIndex + 1}: ${chapter.text || ""}`;
+                });
+        }
+
+        function getRoleDescription() {
+            if (storyData.role === "Ngọc") {
+                return "Người chơi đang nhập vai Nguyễn Trọng Bảo Ngọc.";
+            }
+
+            return "Người chơi đang nhập vai Lê Nho Đức Trung.";
+        }
+
+        async function generateWorld() {
+            if (!currentUser) {
+                showWorldMessage("Bạn cần đăng nhập trước khi tạo thế giới.", true);
+                showScreen(authenticationScreen);
+                return;
+            }
+
+            if (!geminiApiKeyIsConfigured()) {
+                openApiKeyModal("Hãy nhập Gemini API Key trước khi tạo thế giới.");
+                return;
+            }
+
+            const selectedRole = getSelectedRole();
+            const preliminaryIdea = worldIdea.value.trim();
+
+            if (!selectedRole) {
+                showWorldMessage("Vui lòng chọn nhân vật bạn muốn nhập vai.", true);
+                return;
+            }
+
+            const selectedCharacterName =
+                selectedRole === "Trung"
+                    ? "Lê Nho Đức Trung"
+                    : "Nguyễn Trọng Bảo Ngọc";
+
+            const worldCreationPrompt = `
+Bạn là biên kịch cho một game Interactive Fiction bằng tiếng Việt.
+
+Hãy sáng tạo một bối cảnh khoa học viễn tưởng hoàn chỉnh, giàu không khí điện ảnh, dành cho một chuyện tình Boylove giữa hai nhân vật trưởng thành trong thế giới hư cấu:
+
+- Lê Nho Đức Trung: luôn là Công/Top. Anh điềm tĩnh, mạnh mẽ, quyết đoán, chủ động bảo vệ và có nét chiếm hữu nhưng tôn trọng đối phương.
+- Nguyễn Trọng Bảo Ngọc: luôn là Thụ/Bot. Cậu nhanh nhẹn, thông minh, linh hoạt, biết phối hợp và không hề thụ động về trí tuệ.
+
+Người chơi đang chọn nhập vai ${selectedCharacterName}, tức role "${selectedRole}".
+
+Ý tưởng sơ bộ của người chơi:
+"${preliminaryIdea || "Không có. Hãy tự do sáng tạo một thế giới thật cuốn hút."}"
+
+Hãy chỉ viết phần thiết lập thế giới bằng tiếng Việt, không viết lời chào, không dùng tiêu đề Markdown, không dùng danh sách đánh số.
+Phần thiết lập cần có:
+- Tên thế giới hoặc hành tinh, thành phố, con tàu hay hệ sao chính.
+- Không khí và quy luật công nghệ hoặc năng lực đặc biệt của thế giới.
+- Xung đột lớn, mối nguy hiện hữu và mục tiêu cấp bách.
+- Thân phận, động cơ riêng của Trung và Ngọc.
+- Lý do định mệnh khiến họ buộc phải đồng hành.
+- Một mầm mống tình cảm sâu sắc, kín đáo nhưng rõ ràng giữa họ.
+
+Độ dài khoảng 350 đến 500 từ. Không mô tả tình dục, không có nhân vật vị thành niên.
+            `.trim();
+
+            try {
+                showLoading("AI đang dệt nên một thế giới mới...");
+
+                const generatedWorldLore = await callGeminiApi(worldCreationPrompt);
+
+                storyData.role = selectedRole;
+                storyData.worldLore = generatedWorldLore;
+                storyData.chapters = [];
+                currentSceneImagePrompt = "";
+                currentSuggestedChoices = [];
+
+                worldIdea.value = generatedWorldLore;
+
+                await saveStoryToFirebase();
+
+                showWorldMessage(
+                    "Thế giới đã được tạo. AI đang mở ra chương đầu tiên..."
+                );
+
+                await generateNextScene(
+                    "Hãy viết cảnh mở đầu, nơi biến cố đầu tiên buộc Trung và Ngọc phải hành động cùng nhau."
+                );
+            } catch (error) {
+                console.error("Không thể tạo thế giới:", error);
+                showWorldMessage(
+                    error.message || "Không thể tạo thế giới lúc này. Vui lòng thử lại.",
+                    true
+                );
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function generateNextScene(playerInput) {
+            if (!currentUser) {
+                showReaderMessage("Bạn cần đăng nhập trước khi tiếp tục truyện.", true);
+                showScreen(authenticationScreen);
+                return;
+            }
+
+            if (!geminiApiKeyIsConfigured()) {
+                openApiKeyModal("Hãy nhập Gemini API Key trước khi viết tiếp truyện.");
+                return;
+            }
+
+            if (!storyData.worldLore) {
+                showWorldMessage("Hãy tạo thế giới trước khi bắt đầu hành trình.", true);
+                showScreen(worldSetupScreen);
+                return;
+            }
+
+            const latestStoryParagraphs = getLatestStoryParagraphs();
+            const storyContext =
+                latestStoryParagraphs.length > 0
+                    ? latestStoryParagraphs.join("\n\n")
+                    : "Chưa có đoạn truyện nào. Đây là cảnh mở đầu.";
+
+            const nextScenePrompt = `
+Bạn là hệ thống kể chuyện cho game Interactive Fiction bằng tiếng Việt.
+
+BỐI CẢNH THẾ GIỚI:
+${storyData.worldLore}
+
+VAI TRÒ NGƯỜI CHƠI:
+${getRoleDescription()}
+
+NĂM ĐOẠN GẦN NHẤT:
+${storyContext}
+
+HÀNH ĐỘNG HOẶC LỜI THOẠI NGƯỜI CHƠI CHỌN:
+"${playerInput}"
+
+QUY TẮC CỐT TRUYỆN BẮT BUỘC:
+- Viết như một chương tiểu thuyết viễn tưởng hành động kịch tính, nhịp kể giàu hình ảnh, có nguy hiểm thực sự và một lựa chọn tiếp theo có ý nghĩa.
+- Xen kẽ tương tác tình cảm sâu sắc, tinh tế giữa hai người trưởng thành.
+- Dù người chơi nhập vai ai, Lê Nho Đức Trung luôn là Công/Top: che chở, quyết đoán, chủ động và có nét chiếm hữu trong tình cảm, nhưng luôn tôn trọng sự đồng thuận và lựa chọn của Bảo Ngọc.
+- Nguyễn Trọng Bảo Ngọc luôn là Thụ/Bot: thông minh, linh hoạt, nhanh nhẹn, biết phối hợp, có quyền chủ động trong quyết định và không bị viết thành nhân vật yếu đuối.
+- Không có nội dung tình dục trực diện. Không có nhân vật vị thành niên.
+- Đoạn truyện mới phải dài từ 200 đến 300 từ tiếng Việt.
+- Không lặp lại nguyên văn các đoạn truyện cũ.
+- Kết thúc ở một thời điểm căng thẳng, phù hợp để người chơi quyết định hành động tiếp theo.
+
+Chỉ trả về JSON thuần hợp lệ, không Markdown, không giải thích thêm, theo chính xác cấu trúc:
+{
+  "storyText": "Đoạn truyện tiếng Việt từ 200 đến 300 từ",
+  "imagePrompt": "Short English prompt describing the newest scene for anime sci-fi fantasy illustration",
+  "choices": [
+    "Gợi ý hành động thứ nhất bằng tiếng Việt",
+    "Gợi ý hành động thứ hai bằng tiếng Việt",
+    "Gợi ý hành động thứ ba bằng tiếng Việt"
+  ]
+}
+            `.trim();
+
+            try {
+                showLoading("AI đang viết tiếp số phận của hai người...");
+                showReaderMessage("");
+
+                const generatedResponseText = await callGeminiApi(
+                    nextScenePrompt,
+                    true
+                );
+
+                const generatedScene = parseGeminiJsonResponse(generatedResponseText);
+
+                if (
+                    !generatedScene.storyText ||
+                    typeof generatedScene.storyText !== "string"
+                ) {
+                    throw new Error("AI chưa tạo được đoạn truyện hợp lệ.");
+                }
+
+                currentSceneImagePrompt =
+                    typeof generatedScene.imagePrompt === "string"
+                        ? generatedScene.imagePrompt.trim()
+                        : "";
+
+                addStoryChapter(generatedScene.storyText);
+
+                renderSuggestedChoices(generatedScene.choices);
+
+                chapterTitle.textContent =
+                    storyData.chapters.length === 1
+                        ? "Chương mở đầu"
+                        : `Hành trình · Đoạn ${storyData.chapters.length}`;
+
+                freeActionField.value = "";
+                showScreen(readerScreen);
+                showReaderMessage("Lựa chọn của bạn sẽ thay đổi nhịp điệu hành trình.");
+            } catch (error) {
+                console.error("Không thể tạo tình huống tiếp theo:", error);
+                showReaderMessage(
+                    error.message || "Không thể viết tiếp câu chuyện lúc này.",
+                    true
+                );
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function buildPollinationsImageUrl(imagePrompt) {
+            const completeImagePrompt =
+                `${imagePrompt}, anime style, sci-fi fantasy, high quality, dramatic lighting`;
+
+            return (
+                "https://image.pollinations.ai/prompt/" +
+                encodeURIComponent(completeImagePrompt) +
+                "?width=800&height=450&nologo=true"
+            );
+        }
+
+        function waitForImageToLoad(imageUrl) {
+            return new Promise(function (resolve, reject) {
+                const preloadedImage = new Image();
+
+                preloadedImage.onload = function () {
+                    resolve(imageUrl);
+                };
+
+                preloadedImage.onerror = function () {
+                    reject(new Error("Không thể tải ảnh minh họa từ dịch vụ tạo ảnh."));
+                };
+
+                preloadedImage.src = imageUrl;
+            });
+        }
+
+        async function generateSceneImage() {
+            if (!currentUser) {
+                showReaderMessage("Bạn cần đăng nhập trước khi tạo minh họa.", true);
+                showScreen(authenticationScreen);
+                return;
+            }
+
+            if (!Array.isArray(storyData.chapters) || storyData.chapters.length === 0) {
+                showReaderMessage("Hãy tạo đoạn truyện đầu tiên trước khi vẽ minh họa.", true);
+                return;
+            }
+
+            if (!currentSceneImagePrompt) {
+                showReaderMessage(
+                    "Chưa có mô tả hình ảnh cho cảnh hiện tại. Hãy viết tiếp truyện để tạo cảnh mới.",
+                    true
+                );
+                return;
+            }
+
+            const latestChapter = storyData.chapters[storyData.chapters.length - 1];
+
+            if (latestChapter.imageUrl) {
+                illustrationArea.classList.add("visible");
+                illustrationImage.src = latestChapter.imageUrl;
+                illustrationImage.style.display = "block";
+                illustrationPlaceholder.style.display = "none";
+                showReaderMessage("Cảnh hiện tại đã có minh họa.");
+                return;
+            }
+
+            try {
+                showLoading("AI đang vẽ khoảnh khắc này giữa các vì sao...");
+
+                const imageUrl = buildPollinationsImageUrl(currentSceneImagePrompt);
+
+                await waitForImageToLoad(imageUrl);
+
+                addImageToLatestStoryChapter(imageUrl);
+
+                illustrationArea.classList.add("visible");
+                illustrationImage.src = imageUrl;
+                illustrationImage.style.display = "block";
+                illustrationPlaceholder.style.display = "none";
+
+                showReaderMessage("Minh họa đã được lưu cùng hành trình của bạn.");
+            } catch (error) {
+                console.error("Không thể tạo ảnh:", error);
+                showReaderMessage(
+                    error.message || "Không thể tạo minh họa lúc này.",
+                    true
+                );
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function handleFreeActionSubmission() {
+            const playerInput = freeActionField.value.trim();
+
+            if (!playerInput) {
+                showReaderMessage(
+                    "Hãy viết một hành động hoặc lời thoại trước khi tiếp tục.",
+                    true
+                );
+                return;
+            }
+
+            await generateNextScene(playerInput);
+        }
+
+        generateWorldButton.addEventListener("click", generateWorld);
+
+        returnToWorldButton.addEventListener("click", function () {
+            showScreen(worldSetupScreen);
+            updateContinueJourneyButton();
+            showWorldMessage(
+                "Bạn có thể tiếp tục hành trình cũ hoặc tạo một thế giới mới."
+            );
+        });
+
+        generateIllustrationButton.addEventListener("click", generateSceneImage);
+
+        openApiKeyModalButton.addEventListener("click", function () {
+            openApiKeyModal();
+        });
+
+        saveApiKeyButton.addEventListener("click", saveGeminiApiKey);
+        clearApiKeyButton.addEventListener("click", clearGeminiApiKey);
+        closeApiKeyModalButton.addEventListener("click", closeApiKeyModal);
+
+        apiKeyModal.addEventListener("click", function (event) {
+            if (event.target === apiKeyModal) {
+                closeApiKeyModal();
+            }
+        });
+
+        sendActionButton.addEventListener("click", handleFreeActionSubmission);
+
+        freeActionField.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                handleFreeActionSubmission();
+            }
+        });
+
+        window.generateWorld = generateWorld;
+        window.generateNextScene = generateNextScene;
+        window.generateSceneImage = generateSceneImage;
+    </script>
+</body>
+</html>
