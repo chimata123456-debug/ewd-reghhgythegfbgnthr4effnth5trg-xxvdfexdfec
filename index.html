@@ -2664,7 +2664,7 @@ Bạn là biên kịch cho một game Interactive Fiction bằng tiếng Việt.
 Hãy sáng tạo một bối cảnh hoàn chỉnh, giàu không khí điện ảnh, dành cho một chuyện tình Boylove giữa hai nhân vật trưởng thành trong thế giới hư cấu.
 Tuyệt đối ưu tiên đúng thể loại, thời đại và không khí người chơi nêu trong ý tưởng. Nếu người chơi ghi “cổ trang”, “giang hồ”, “triều đình” hoặc tương tự, phải viết thuần cổ trang: không hành tinh, không tàu vũ trụ, không công nghệ tương lai, không khoa học viễn tưởng. Chỉ dùng khoa học viễn tưởng khi ý tưởng người chơi chủ động yêu cầu.
 
-- Lê Nho Đức Trung: luôn là Công/Top. Anh điềm tĩnh, mạnh mẽ, quyết đoán, chủ động bảo vệ và có nét chiếm hữu nhưng tôn trọng đối phương.
+- Lê Nho Đức Trung: luôn là Công/Top. Anh điềm tĩnh bên ngoài nhưng mạnh bạo, chủ động và có tính chiếm hữu cực kỳ rõ rệt bên trong; dù mới quen đã để mắt và muốn kéo Ngọc về phía mình, ánh mắt khóa chặt, lời nói ẩn ý và luôn tìm cớ rút ngắn khoảng cách (nhưng vẫn giữ ranh giới đồng thuận).
 - Nguyễn Trọng Bảo Ngọc: luôn là Thụ/Bot. Cậu nhanh nhẹn, thông minh, linh hoạt, biết phối hợp và không hề thụ động về trí tuệ.
 
 Người chơi đang chọn nhập vai ${selectedCharacterName}, tức role "${selectedRole}".
@@ -2679,7 +2679,7 @@ Phần thiết lập cần có:
 - Xung đột chính đủ sức giữ chân người chơi, phù hợp đúng thể loại (hiểm nguy/âm mưu/bí mật nếu là hành động, cổ trang, trinh thám, tận thế; hiểu lầm/áp lực trưởng thành/mâu thuẫn tình cảm nếu là đại học 18+ hoặc hiện đại).
 - Thân phận, vai vế (nếu có đàn anh/đàn em hoặc cấp trên/cấp dưới) và động cơ riêng của Trung và Ngọc.
 - Khoảnh khắc hoặc biến cố gắn kết khiến họ không thể phớt lờ nhau.
-- Mầm mống tình cảm sâu sắc, kín đáo nhưng rõ ràng, tạo lực hút ngay từ đầu.
+- Lực hút và sức căng tình cảm phải bùng lên ngay từ lần đầu gặp gỡ: dù hai người mới chỉ ở mức quen biết, Trung đã bộc lộ sự để tâm quá mức và bản năng chiếm hữu rõ ràng với Ngọc, khiến bầu không khí luôn nóng và đầy kịch tính.
 
 Độ dài khoảng 350 đến 500 từ. Không mô tả tình dục, không có nhân vật vị thành niên.
             `.trim();
@@ -2769,6 +2769,8 @@ Phần thiết lập cần có:
                     ? latestStoryParagraphs.join("\n\n")
                     : "Chưa có đoạn truyện nào. Đây là cảnh mở đầu.";
 
+const activeCharacterName = storyData.role === "Ngọc" ? "Nguyễn Trọng Bảo Ngọc" : "Lê Nho Đức Trung";
+const otherCharacterName = storyData.role === "Ngọc" ? "Lê Nho Đức Trung" : "Nguyễn Trọng Bảo Ngọc";
             const nextScenePrompt = `
 Bạn là hệ thống kể chuyện cho game Interactive Fiction bằng tiếng Việt.
 
@@ -2793,7 +2795,8 @@ QUY TẮC CỐT TRUYỆN BẮT BUỘC:
 - Viết giàu kịch tính và cảm xúc: có chi tiết giác quan (ánh sáng, âm thanh, ánh mắt, khoảng cách, cử chỉ nhỏ), có lớp nghĩa ngầm trong lời thoại và sức căng rõ rệt giữa hai nhân vật.
 - Kết thúc ở một điểm dừng gây tò mò (câu hỏi bỏ ngỏ, ánh mắt khó đoán, sự việc bất ngờ hoặc ranh giới cảm xúc sắp bị bước qua) để người chơi muốn nhập vai ngay.
 - Xen kẽ tương tác tình cảm sâu sắc, tinh tế giữa hai người trưởng thành.
-- Dù người chơi nhập vai ai, Lê Nho Đức Trung luôn là Công/Top: che chở, quyết đoán, chủ động và có nét chiếm hữu trong tình cảm, nhưng luôn tôn trọng sự đồng thuận và lựa chọn của Bảo Ngọc.
+- Đẩy nhanh sức căng lãng mạn: đừng viết quá rụt rè hay chậm rãi. Dù hai người mới chỉ dừng ở mức quen biết, Lê Nho Đức Trung (luôn là Công/Top) đã bộc lộ sự chiếm hữu mạnh bạo và chủ động qua ánh mắt, khoảng cách cơ thể rất gần, cử chỉ giữ lại/che chắn, giọng nói trầm thấp đầy ẩn ý và phản ứng khó chịu ra mặt khi có người khác lại gần Ngọc — nhưng vẫn tôn trọng sự đồng thuận của Ngọc.
+- Bảo Ngọc (luôn là Thụ/Bot) không rụt rè chịu trận: cậu nhận ra sức ép chiếm hữu đó nên phản ứng sắc sảo, nửa né nửa trêu hoặc đáp trả thông minh, làm bầu không khí giữa hai người càng căng và cuốn hút hơn.
 - Nguyễn Trọng Bảo Ngọc luôn là Thụ/Bot: thông minh, linh hoạt, nhanh nhẹn, biết phối hợp, có quyền chủ động trong quyết định và không bị viết thành nhân vật yếu đuối.
 - Không có nội dung tình dục trực diện. Không có nhân vật vị thành niên.
 - Đoạn truyện mới phải dài từ 300 đến 350 từ tiếng Việt.
@@ -2802,15 +2805,16 @@ QUY TẮC CỐT TRUYỆN BẮT BUỘC:
 - Ký ức và tâm lý ở trên là dữ kiện chính thức. Phải giữ chúng nhất quán, thể hiện chúng qua suy nghĩ, phản ứng, cử chỉ, lời nói và lựa chọn của nhân vật; không chỉ kể sự kiện bên ngoài.
 - Hành động hoặc lời thoại người chơi chọn là ý định bắt buộc của lượt này. Cảnh mới phải cho thấy rõ nó đã xảy ra hoặc đã tác động cụ thể đến diễn biến. Không được bỏ qua, thay thế hay làm cho nó vô nghĩa.
 - Sau cảnh truyện, hãy cập nhật ký ức và tâm lý thành bản tóm tắt ngắn, giàu cảm xúc, chính xác với thay đổi vừa xảy ra.
+- Mảng "choices" BẮT BUỘC phải là 3 hành động hoặc lời thoại do chính ${activeCharacterName} thực hiện (tính từ góc nhìn của ${activeCharacterName}). Tuyệt đối KHÔNG viết hành động thay cho ${otherCharacterName}.
 
 Chỉ trả về JSON thuần hợp lệ, không Markdown, không giải thích thêm, theo chính xác cấu trúc:
 {
   "storyText": "Đoạn truyện tiếng Việt từ 200 đến 300 từ",
   "imagePrompt": "Short English prompt matching the exact genre, era, setting, and mood of the newest scene for high-quality anime illustration",
   "choices": [
-    "Gợi ý hành động thứ nhất bằng tiếng Việt",
-    "Gợi ý hành động thứ hai bằng tiếng Việt",
-    "Gợi ý hành động thứ ba bằng tiếng Việt"
+    "Hành động hoặc lời thoại thứ nhất của ${activeCharacterName} bằng tiếng Việt",
+    "Hành động hoặc lời thoại thứ hai của ${activeCharacterName} bằng tiếng Việt",
+    "Hành động hoặc lời thoại thứ ba của ${activeCharacterName} bằng tiếng Việt"
   ],
   "memoryState": {
     "trung": "Ký ức hoặc điều Trung đang khắc ghi, tối đa 35 từ",
