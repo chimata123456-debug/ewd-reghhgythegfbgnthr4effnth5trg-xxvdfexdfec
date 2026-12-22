@@ -515,6 +515,37 @@
             line-height: 1.65;
         }
 
+        .theme-preset-label {
+            display: block;
+            margin: -3px 0 9px;
+            color: var(--text-muted);
+            font-size: 0.76rem;
+            line-height: 1.45;
+        }
+
+        .theme-preset-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .theme-preset-button {
+            padding: 8px 10px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.025);
+            font-size: 0.77rem;
+            transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .theme-preset-button:hover,
+        .theme-preset-button.active {
+            color: var(--text-primary);
+            border-color: rgba(133, 183, 255, 0.58);
+            background: rgba(100, 145, 222, 0.13);
+        }
+
         .world-actions {
             display: flex;
             flex-wrap: wrap;
@@ -550,6 +581,82 @@
             font-size: 0.85rem;
             line-height: 1.5;
             text-align: center;
+        }
+
+        .world-preview,
+        .story-library {
+            margin-top: 24px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            background: rgba(6, 9, 19, 0.38);
+        }
+
+        .world-preview[hidden],
+        .story-library[hidden] {
+            display: none;
+        }
+
+        .world-preview-title,
+        .story-library-title {
+            margin: 0 0 11px;
+            font-family: var(--font-story);
+            font-size: 1.25rem;
+            font-weight: 500;
+        }
+
+        .world-preview-text {
+            max-height: 280px;
+            overflow-y: auto;
+            margin: 0;
+            color: var(--text-secondary);
+            font-family: var(--font-story);
+            line-height: 1.75;
+            white-space: pre-line;
+        }
+
+        .story-library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 11px;
+        }
+
+        .story-library-card {
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .story-library-card h3 {
+            margin: 0 0 7px;
+            font-family: var(--font-story);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .story-library-card p {
+            display: -webkit-box;
+            overflow: hidden;
+            margin: 0 0 12px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            line-height: 1.45;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+        }
+
+        .story-library-card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .story-library-card-actions button {
+            flex: 1;
+            min-height: 34px;
+            padding: 7px;
+            border-radius: 8px;
+            font-size: 0.75rem;
         }
 
         .reader-layout {
@@ -1196,8 +1303,19 @@
                         class="story-idea-field"
                         id="worldIdea"
                         name="worldIdea"
-                        placeholder="Ví dụ: Một hành tinh đại dương bị bao phủ bởi những thành phố nổi, nơi hai người phải truy tìm tín hiệu cầu cứu từ một con tàu mất tích..."
+                        placeholder="Ví dụ: Muốn về thời cổ trang, trong một triều đại hư cấu có giang hồ và âm mưu triều đình..."
                     ></textarea>
+                    <span class="theme-preset-label">Chọn một thiên hướng để điền nhanh, hoặc tự viết ý tưởng riêng của bạn.</span>
+                    <div class="theme-preset-grid" id="themePresetGrid" aria-label="Chủ đề gợi ý">
+                        <button class="theme-preset-button" type="button" data-theme-preset="Cổ trang, giang hồ, võ lâm, hành tẩu và bí mật của môn phái.">Cổ trang · Giang hồ</button>
+                        <button class="theme-preset-button" type="button" data-theme-preset="Cổ trang triều đình, quyền mưu, tranh đoạt và thân phận bí mật.">Triều đình · Quyền mưu</button>
+                        <button class="theme-preset-button" type="button" data-theme-preset="Thanh xuân tại đại học, tất cả nhân vật đều trên 18 tuổi; đàn anh khóa trên, câu lạc bộ và tình cảm chậm rãi.">Đại học · Đàn anh khóa trên</button>
+                        <button class="theme-preset-button" type="button" data-theme-preset="Hiện đại, người trưởng thành, công việc, đô thị và một mối quan hệ sâu sắc.">Hiện đại · Trưởng thành</button>
+                        <button class="theme-preset-button" type="button" data-theme-preset="Fantasy, ma pháp, vương quốc hư cấu, lời nguyền và chuyến phiêu lưu.">Fantasy · Ma pháp</button>
+                        <button class="theme-preset-button" type="button" data-theme-preset="Trinh thám, bí ẩn, án mạng hư cấu, điều tra và những manh mối nguy hiểm.">Trinh thám · Bí ẩn</button>
+                        <button class="theme-preset-button" type="button" data-theme-preset="Tận thế hư cấu, sinh tồn, căn cứ cuối cùng và lời hứa bảo vệ nhau.">Tận thế · Sinh tồn</button>
+                        <button class="theme-preset-button" type="button" data-theme-preset="Giới nghệ thuật, sân khấu, âm nhạc, danh tiếng và bí mật hậu trường.">Nghệ thuật · Danh tiếng</button>
+                    </div>
                 </div>
 
                 <div class="world-actions">
@@ -1211,13 +1329,29 @@
                         type="button"
                         hidden
                     >
-                        Tiếp tục hành trình cũ
+                        Mở hành trình gần nhất
                     </button>
                 </div>
 
                 <p class="world-message" id="worldMessage" aria-live="polite">
-                    AI sẽ xây dựng bối cảnh, mở đầu câu chuyện và khoảnh khắc định mệnh đầu tiên.
+                    Hãy mô tả đúng thể loại bạn muốn. AI sẽ tạo bản đề xuất để bạn xem trước, chưa mở truyện ngay.
                 </p>
+
+                <section class="world-preview" id="worldPreview" hidden>
+                    <p class="eyebrow">Bản đề xuất của AI</p>
+                    <h2 class="world-preview-title">Bạn muốn bắt đầu ở thế giới này chứ?</h2>
+                    <p class="world-preview-text" id="worldPreviewText"></p>
+                    <div class="world-actions">
+                        <button class="primary-button" id="startPreviewedJourneyButton" type="button">Bắt đầu hành trình này</button>
+                        <button class="secondary-button" id="discardWorldPreviewButton" type="button">Bỏ bản đề xuất</button>
+                    </div>
+                </section>
+
+                <section class="story-library" id="storyLibrary" hidden>
+                    <p class="eyebrow">Kho hành trình</p>
+                    <h2 class="story-library-title">Những câu chuyện đã lưu</h2>
+                    <div class="story-library-grid" id="storyLibraryGrid"></div>
+                </section>
             </div>
         </section>
 
@@ -1416,6 +1550,8 @@
         }
 
         let storyData = {
+            storyId: "",
+            storyTitle: "",
             username: "",
             role: "",
             worldLore: "",
@@ -1423,6 +1559,9 @@
             characterMemory: createEmptyNarrativeState(),
             characterPsychology: createEmptyNarrativeState()
         };
+
+        let savedStoryLibrary = [];
+        let worldPreviewData = null;
 
         const authenticationScreen = document.getElementById("authenticationScreen");
         const worldSetupScreen = document.getElementById("worldSetupScreen");
@@ -1442,8 +1581,15 @@
         const accountStatus = document.getElementById("accountStatus");
 
         const worldIdea = document.getElementById("worldIdea");
+        const themePresetGrid = document.getElementById("themePresetGrid");
         const continueJourneyButton = document.getElementById("continueJourneyButton");
         const worldMessage = document.getElementById("worldMessage");
+        const worldPreview = document.getElementById("worldPreview");
+        const worldPreviewText = document.getElementById("worldPreviewText");
+        const startPreviewedJourneyButton = document.getElementById("startPreviewedJourneyButton");
+        const discardWorldPreviewButton = document.getElementById("discardWorldPreviewButton");
+        const storyLibrary = document.getElementById("storyLibrary");
+        const storyLibraryGrid = document.getElementById("storyLibraryGrid");
 
         const chapterTitle = document.getElementById("chapterTitle");
         const storyHistory = document.getElementById("storyHistory");
@@ -1699,6 +1845,90 @@
             updateAccountStatus();
         }
 
+        function createStoryIdentifier() {
+            return `story-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        }
+
+        function createStoryTitle(worldLore) {
+            const firstSentence = (worldLore || "Hành trình chưa đặt tên")
+                .replace(/\s+/g, " ")
+                .trim()
+                .split(/[.!?]/)[0];
+
+            return firstSentence.slice(0, 58) || "Hành trình chưa đặt tên";
+        }
+
+        function createStorySnapshot() {
+            return JSON.parse(JSON.stringify(storyData));
+        }
+
+        function renderStoryLibrary() {
+            storyLibraryGrid.innerHTML = "";
+            storyLibrary.hidden = savedStoryLibrary.length === 0;
+
+            savedStoryLibrary.forEach(function (savedStory) {
+                const card = document.createElement("article");
+                card.className = "story-library-card";
+
+                const title = document.createElement("h3");
+                title.textContent = savedStory.storyTitle || "Hành trình chưa đặt tên";
+
+                const description = document.createElement("p");
+                description.textContent = savedStory.worldLore || "Chưa có thiết lập thế giới.";
+
+                const actions = document.createElement("div");
+                actions.className = "story-library-card-actions";
+
+                const openButton = document.createElement("button");
+                openButton.className = "secondary-button";
+                openButton.type = "button";
+                openButton.textContent = "Mở";
+                openButton.addEventListener("click", function () {
+                    storyData = JSON.parse(JSON.stringify(savedStory));
+                    renderLoadedStory();
+                    showScreen(readerScreen);
+                });
+
+                const deleteButton = document.createElement("button");
+                deleteButton.className = "secondary-button";
+                deleteButton.type = "button";
+                deleteButton.textContent = "Xóa";
+                deleteButton.addEventListener("click", async function () {
+                    if (!window.confirm(`Xóa vĩnh viễn hành trình “${savedStory.storyTitle}”?`)) {
+                        return;
+                    }
+
+                    savedStoryLibrary = savedStoryLibrary.filter(function (libraryStory) {
+                        return libraryStory.storyId !== savedStory.storyId;
+                    });
+
+                    if (storyData.storyId === savedStory.storyId) {
+                        storyData = createEmptyStoryData();
+                    }
+
+                    await saveStoryToFirebase();
+                    renderStoryLibrary();
+                });
+
+                actions.append(openButton, deleteButton);
+                card.append(title, description, actions);
+                storyLibraryGrid.appendChild(card);
+            });
+        }
+
+        function createEmptyStoryData(username = storyData.username || "") {
+            return {
+                storyId: "",
+                storyTitle: "",
+                username: username,
+                role: "",
+                worldLore: "",
+                chapters: [],
+                characterMemory: createEmptyNarrativeState(),
+                characterPsychology: createEmptyNarrativeState()
+            };
+        }
+
         function hasSavedJourney() {
             return Boolean(
                 storyData.worldLore ||
@@ -1707,7 +1937,7 @@
         }
 
         function updateContinueJourneyButton() {
-            continueJourneyButton.hidden = !hasSavedJourney();
+            continueJourneyButton.hidden = savedStoryLibrary.length === 0;
         }
 
         async function saveStoryToFirebase() {
@@ -1720,6 +1950,19 @@
                 .collection("users")
                 .doc(currentUser.uid);
 
+            if (storyData.storyId) {
+                const currentStorySnapshot = createStorySnapshot();
+                const existingStoryIndex = savedStoryLibrary.findIndex(function (libraryStory) {
+                    return libraryStory.storyId === storyData.storyId;
+                });
+
+                if (existingStoryIndex === -1) {
+                    savedStoryLibrary.unshift(currentStorySnapshot);
+                } else {
+                    savedStoryLibrary[existingStoryIndex] = currentStorySnapshot;
+                }
+            }
+
             const storyDocument = {
                 username: storyData.username,
                 role: storyData.role,
@@ -1727,6 +1970,7 @@
                 chapters: storyData.chapters,
                 characterMemory: storyData.characterMemory,
                 characterPsychology: storyData.characterPsychology,
+                storyArchive: savedStoryLibrary,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             };
 
@@ -1777,26 +2021,29 @@
 
                 const savedStory = savedStoryDocument.data();
 
-                storyData = {
-                    username: savedStory.username || "",
-                    role: savedStory.role || "",
-                    worldLore: savedStory.worldLore || "",
-                    chapters: Array.isArray(savedStory.chapters)
-                        ? savedStory.chapters.map(function (chapter) {
-                            return {
-                                text: chapter.text || "",
-                                imageUrl: chapter.imageUrl || ""
-                            };
-                        })
-                        : [],
-                    characterMemory: normalizeNarrativeState(savedStory.characterMemory),
-                    characterPsychology: normalizeNarrativeState(savedStory.characterPsychology)
-                };
+                savedStoryLibrary = Array.isArray(savedStory.storyArchive)
+                    ? savedStory.storyArchive
+                    : [];
 
-                renderLoadedStory();
+                if (savedStoryLibrary.length === 0 && savedStory.worldLore) {
+                    savedStoryLibrary = [{
+                        storyId: createStoryIdentifier(),
+                        storyTitle: createStoryTitle(savedStory.worldLore),
+                        username: savedStory.username || "",
+                        role: savedStory.role || "",
+                        worldLore: savedStory.worldLore || "",
+                        chapters: Array.isArray(savedStory.chapters) ? savedStory.chapters : [],
+                        characterMemory: normalizeNarrativeState(savedStory.characterMemory),
+                        characterPsychology: normalizeNarrativeState(savedStory.characterPsychology)
+                    }];
+                }
+
+                storyData = createEmptyStoryData(savedStory.username || "");
+
+                renderStoryLibrary();
                 updateContinueJourneyButton();
 
-                return hasSavedJourney();
+                return savedStoryLibrary.length > 0;
             } catch (error) {
                 console.error("Không thể tải tiến độ truyện:", error);
                 showWorldMessage(
@@ -1991,9 +2238,13 @@
         }
 
         async function continueSavedJourney() {
-            if (!hasSavedJourney()) {
+            if (savedStoryLibrary.length === 0) {
                 showWorldMessage("Chưa có hành trình nào để tiếp tục.", true);
                 return;
+            }
+
+            if (!storyData.storyId) {
+                storyData = JSON.parse(JSON.stringify(savedStoryLibrary[0]));
             }
 
             const storyHasNoChapters =
@@ -2002,7 +2253,8 @@
             if (storyHasNoChapters) {
                 showWorldMessage("AI đang tạo chương mở đầu cho thế giới này...");
                 await generateNextScene(
-                    "Hãy viết cảnh mở đầu, nơi biến cố đầu tiên buộc Trung và Ngọc phải hành động cùng nhau."
+                    "Hãy viết cảnh mở đầu giàu không khí và giàu kịch tính, đúng thể loại đã thiết lập: khoảnh khắc hoặc biến cố đầu tiên kéo Trung và Ngọc đối diện trực tiếp với nhau, tạo ấn tượng mạnh và một lựa chọn mở đầu đầy sức hút."
+
                 );
                 return;
             }
@@ -2301,10 +2553,10 @@
             suggestionGrid.innerHTML = "";
 
             const fallbackChoices = [
-                "Quan sát kỹ hiện trường trước khi hành động.",
-                "Trao đổi nhanh với người đồng hành về kế hoạch tiếp theo.",
-                "Tiến về phía tín hiệu bí ẩn đang gọi tên hai người."
-            ];
+    "Giữ bình tĩnh, lặng lẽ quan sát biểu cảm của đối phương và tình hình xung quanh.",
+    "Chủ động mở lời thăm dò, nói ra một câu vừa thật lòng vừa thử thách.",
+    "Đưa ra một hành động bất ngờ để phá vỡ thế bế tắc hiện tại."
+];
 
             const choicesToShow =
                 currentSuggestedChoices.length === 3
@@ -2400,7 +2652,8 @@
             const worldCreationPrompt = `
 Bạn là biên kịch cho một game Interactive Fiction bằng tiếng Việt.
 
-Hãy sáng tạo một bối cảnh khoa học viễn tưởng hoàn chỉnh, giàu không khí điện ảnh, dành cho một chuyện tình Boylove giữa hai nhân vật trưởng thành trong thế giới hư cấu:
+Hãy sáng tạo một bối cảnh hoàn chỉnh, giàu không khí điện ảnh, dành cho một chuyện tình Boylove giữa hai nhân vật trưởng thành trong thế giới hư cấu.
+Tuyệt đối ưu tiên đúng thể loại, thời đại và không khí người chơi nêu trong ý tưởng. Nếu người chơi ghi “cổ trang”, “giang hồ”, “triều đình” hoặc tương tự, phải viết thuần cổ trang: không hành tinh, không tàu vũ trụ, không công nghệ tương lai, không khoa học viễn tưởng. Chỉ dùng khoa học viễn tưởng khi ý tưởng người chơi chủ động yêu cầu.
 
 - Lê Nho Đức Trung: luôn là Công/Top. Anh điềm tĩnh, mạnh mẽ, quyết đoán, chủ động bảo vệ và có nét chiếm hữu nhưng tôn trọng đối phương.
 - Nguyễn Trọng Bảo Ngọc: luôn là Thụ/Bot. Cậu nhanh nhẹn, thông minh, linh hoạt, biết phối hợp và không hề thụ động về trí tuệ.
@@ -2412,12 +2665,12 @@ Người chơi đang chọn nhập vai ${selectedCharacterName}, tức role "${s
 
 Hãy chỉ viết phần thiết lập thế giới bằng tiếng Việt, không viết lời chào, không dùng tiêu đề Markdown, không dùng danh sách đánh số.
 Phần thiết lập cần có:
-- Tên thế giới hoặc hành tinh, thành phố, con tàu hay hệ sao chính.
-- Không khí và quy luật công nghệ hoặc năng lực đặc biệt của thế giới.
-- Xung đột lớn, mối nguy hiện hữu và mục tiêu cấp bách.
-- Thân phận, động cơ riêng của Trung và Ngọc.
-- Lý do định mệnh khiến họ buộc phải đồng hành.
-- Một mầm mống tình cảm sâu sắc, kín đáo nhưng rõ ràng giữa họ.
+- Tên bối cảnh chính phù hợp thể loại người chơi chọn.
+- Không khí và quy luật xã hội, quyền lực, võ học, năng lực hoặc công nghệ phù hợp đúng bối cảnh.
+- Xung đột chính đủ sức giữ chân người chơi, phù hợp đúng thể loại (hiểm nguy/âm mưu/bí mật nếu là hành động, cổ trang, trinh thám, tận thế; hiểu lầm/áp lực trưởng thành/mâu thuẫn tình cảm nếu là đại học 18+ hoặc hiện đại).
+- Thân phận, vai vế (nếu có đàn anh/đàn em hoặc cấp trên/cấp dưới) và động cơ riêng của Trung và Ngọc.
+- Khoảnh khắc hoặc biến cố gắn kết khiến họ không thể phớt lờ nhau.
+- Mầm mống tình cảm sâu sắc, kín đáo nhưng rõ ràng, tạo lực hút ngay từ đầu.
 
 Độ dài khoảng 350 đến 500 từ. Không mô tả tình dục, không có nhân vật vị thành niên.
             `.trim();
@@ -2427,25 +2680,13 @@ Phần thiết lập cần có:
 
                 const generatedWorldLore = await callGeminiApi(worldCreationPrompt);
 
-                storyData.role = selectedRole;
-                storyData.worldLore = generatedWorldLore;
-                storyData.chapters = [];
-                storyData.characterMemory = createEmptyNarrativeState();
-                storyData.characterPsychology = createEmptyNarrativeState();
-                currentSceneImagePrompt = "";
-                currentSuggestedChoices = [];
-
-                worldIdea.value = generatedWorldLore;
-
-                await saveStoryToFirebase();
-
-                showWorldMessage(
-                    "Thế giới đã được tạo. AI đang mở ra chương đầu tiên..."
-                );
-
-                await generateNextScene(
-                    "Hãy viết cảnh mở đầu, nơi biến cố đầu tiên buộc Trung và Ngọc phải hành động cùng nhau."
-                );
+                worldPreviewData = {
+                    role: selectedRole,
+                    worldLore: generatedWorldLore
+                };
+                worldPreviewText.textContent = generatedWorldLore;
+                worldPreview.hidden = false;
+                showWorldMessage("AI đã tạo bản đề xuất. Hãy đọc trước rồi mới quyết định bắt đầu hành trình.");
             } catch (error) {
                 console.error("Không thể tạo thế giới:", error);
                 showWorldMessage(
@@ -2455,6 +2696,44 @@ Phần thiết lập cần có:
             } finally {
                 hideLoading();
             }
+        }
+
+        async function startPreviewedJourney() {
+            if (!worldPreviewData) {
+                showWorldMessage("Hãy tạo bản đề xuất thế giới trước.", true);
+                return;
+            }
+
+            storyData = {
+                storyId: createStoryIdentifier(),
+                storyTitle: createStoryTitle(worldPreviewData.worldLore),
+                username: storyData.username,
+                role: worldPreviewData.role,
+                worldLore: worldPreviewData.worldLore,
+                chapters: [],
+                characterMemory: createEmptyNarrativeState(),
+                characterPsychology: createEmptyNarrativeState()
+            };
+
+            worldPreviewData = null;
+            worldPreview.hidden = true;
+            currentSceneImagePrompt = "";
+            currentSuggestedChoices = [];
+
+            await saveStoryToFirebase();
+            renderStoryLibrary();
+
+            await generateNextScene(
+                "Hãy viết cảnh mở đầu giàu không khí và giàu kịch tính, đúng thể loại đã thiết lập: khoảnh khắc hoặc biến cố đầu tiên kéo Trung và Ngọc đối diện trực tiếp với nhau, tạo ấn tượng mạnh và một lựa chọn mở đầu đầy sức hút."
+
+            );
+        }
+
+        function discardWorldPreview() {
+            worldPreviewData = null;
+            worldPreviewText.textContent = "";
+            worldPreview.hidden = true;
+            showWorldMessage("Đã bỏ bản đề xuất. Bạn có thể sửa ý tưởng hoặc tạo một thế giới khác.");
         }
 
         async function generateNextScene(playerInput) {
@@ -2501,12 +2780,14 @@ HÀNH ĐỘNG HOẶC LỜI THOẠI NGƯỜI CHƠI CHỌN:
 "${playerInput}"
 
 QUY TẮC CỐT TRUYỆN BẮT BUỘC:
-- Viết như một chương tiểu thuyết viễn tưởng hành động kịch tính, nhịp kể giàu hình ảnh, có nguy hiểm thực sự và một lựa chọn tiếp theo có ý nghĩa.
+- Bám tuyệt đối đúng thể loại, thời đại, vai vế và không khí đã xác lập trong BỐI CẢNH THẾ GIỚI. Không tự thêm yếu tố viễn tưởng hay hành động lệch thể loại.
+- Viết giàu kịch tính và cảm xúc: có chi tiết giác quan (ánh sáng, âm thanh, ánh mắt, khoảng cách, cử chỉ nhỏ), có lớp nghĩa ngầm trong lời thoại và sức căng rõ rệt giữa hai nhân vật.
+- Kết thúc ở một điểm dừng gây tò mò (câu hỏi bỏ ngỏ, ánh mắt khó đoán, sự việc bất ngờ hoặc ranh giới cảm xúc sắp bị bước qua) để người chơi muốn nhập vai ngay.
 - Xen kẽ tương tác tình cảm sâu sắc, tinh tế giữa hai người trưởng thành.
 - Dù người chơi nhập vai ai, Lê Nho Đức Trung luôn là Công/Top: che chở, quyết đoán, chủ động và có nét chiếm hữu trong tình cảm, nhưng luôn tôn trọng sự đồng thuận và lựa chọn của Bảo Ngọc.
 - Nguyễn Trọng Bảo Ngọc luôn là Thụ/Bot: thông minh, linh hoạt, nhanh nhẹn, biết phối hợp, có quyền chủ động trong quyết định và không bị viết thành nhân vật yếu đuối.
 - Không có nội dung tình dục trực diện. Không có nhân vật vị thành niên.
-- Đoạn truyện mới phải dài từ 200 đến 300 từ tiếng Việt.
+- Đoạn truyện mới phải dài từ 300 đến 350 từ tiếng Việt.
 - Không lặp lại nguyên văn các đoạn truyện cũ.
 - Kết thúc ở một thời điểm căng thẳng, phù hợp để người chơi quyết định hành động tiếp theo.
 - Ký ức và tâm lý ở trên là dữ kiện chính thức. Phải giữ chúng nhất quán, thể hiện chúng qua suy nghĩ, phản ứng, cử chỉ, lời nói và lựa chọn của nhân vật; không chỉ kể sự kiện bên ngoài.
@@ -2516,7 +2797,7 @@ QUY TẮC CỐT TRUYỆN BẮT BUỘC:
 Chỉ trả về JSON thuần hợp lệ, không Markdown, không giải thích thêm, theo chính xác cấu trúc:
 {
   "storyText": "Đoạn truyện tiếng Việt từ 200 đến 300 từ",
-  "imagePrompt": "Short English prompt describing the newest scene for anime sci-fi fantasy illustration",
+  "imagePrompt": "Short English prompt matching the exact genre, era, setting, and mood of the newest scene for high-quality anime illustration",
   "choices": [
     "Gợi ý hành động thứ nhất bằng tiếng Việt",
     "Gợi ý hành động thứ hai bằng tiếng Việt",
@@ -2584,7 +2865,7 @@ Chỉ trả về JSON thuần hợp lệ, không Markdown, không giải thích 
 
         function buildPollinationsImageUrl(imagePrompt) {
             const completeImagePrompt =
-                `${imagePrompt}, anime style, sci-fi fantasy, high quality, dramatic lighting`;
+    `${imagePrompt}, anime illustration style, high quality, expressive cinematic lighting, faithful to the scene setting and era`;
 
             return (
                 "https://image.pollinations.ai/prompt/" +
@@ -2681,6 +2962,20 @@ Chỉ trả về JSON thuần hợp lệ, không Markdown, không giải thích 
         }
 
         generateWorldButton.addEventListener("click", generateWorld);
+        startPreviewedJourneyButton.addEventListener("click", startPreviewedJourney);
+        discardWorldPreviewButton.addEventListener("click", discardWorldPreview);
+
+        themePresetGrid.querySelectorAll("[data-theme-preset]").forEach(function (themePresetButton) {
+            themePresetButton.addEventListener("click", function () {
+                themePresetGrid.querySelectorAll("[data-theme-preset]").forEach(function (button) {
+                    button.classList.remove("active");
+                });
+
+                themePresetButton.classList.add("active");
+                worldIdea.value = themePresetButton.dataset.themePreset;
+                worldIdea.focus();
+            });
+        });
 
         returnToWorldButton.addEventListener("click", function () {
             showScreen(worldSetupScreen);
