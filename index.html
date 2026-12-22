@@ -700,6 +700,40 @@
             font-style: italic;
         }
 
+        .memory-panel {
+            margin-top: 22px;
+            border: 1px solid var(--border-color);
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .memory-panel summary {
+            padding: 13px 15px;
+            color: var(--accent-gold);
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .memory-panel-content {
+            display: grid;
+            gap: 12px;
+            padding: 0 15px 16px;
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
+
+        .memory-panel-entry {
+            margin: 0;
+        }
+
+        .memory-panel-entry strong {
+            color: var(--text-primary);
+        }
+
         .reader-divider {
             height: 1px;
             margin: 30px 0 24px;
@@ -752,6 +786,32 @@
             color: var(--text-primary);
             border-color: rgba(133, 183, 255, 0.56);
             background: rgba(100, 145, 222, 0.1);
+        }
+
+        .quick-input-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 10px;
+        }
+
+        .quick-input-button {
+            min-height: 36px;
+            padding: 8px 10px;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.025);
+            font-size: 0.78rem;
+            font-weight: 600;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+
+        .quick-input-button:hover {
+            color: var(--text-primary);
+            border-color: rgba(133, 183, 255, 0.55);
+            background: rgba(100, 145, 222, 0.12);
+            transform: translateY(-1px);
         }
 
         .free-action-row {
@@ -1204,6 +1264,17 @@
                         </article>
                     </div>
 
+                    <details class="memory-panel" id="memoryPanel">
+                        <summary>Ký ức và dư âm hiện tại</summary>
+                        <div class="memory-panel-content">
+                            <p class="memory-panel-entry"><strong>Trung nhớ:</strong> <span id="trungMemoryText">Chưa có ký ức nổi bật.</span></p>
+                            <p class="memory-panel-entry"><strong>Ngọc nhớ:</strong> <span id="ngocMemoryText">Chưa có ký ức nổi bật.</span></p>
+                            <p class="memory-panel-entry"><strong>Ký ức chung:</strong> <span id="sharedMemoryText">Hành trình của hai người sắp bắt đầu.</span></p>
+                            <p class="memory-panel-entry"><strong>Tâm lý Trung:</strong> <span id="trungPsychologyText">Điềm tĩnh, quan sát thế giới xung quanh.</span></p>
+                            <p class="memory-panel-entry"><strong>Tâm lý Ngọc:</strong> <span id="ngocPsychologyText">Tỉnh táo, sẵn sàng thích nghi.</span></p>
+                        </div>
+                    </details>
+
                     <div class="reader-divider"></div>
 
                     <button class="illustration-button" id="generateIllustrationButton" type="button">
@@ -1226,6 +1297,21 @@
 
                             <button class="suggestion-button" type="button" data-action="">
                                 Đợi AI khởi tạo các lựa chọn.
+                            </button>
+                        </div>
+
+                        <div class="quick-input-toolbar" aria-label="Phím tắt kiểu nhập truyện">
+                            <button class="quick-input-button" type="button" data-quick-insert="dialogue">
+                                💬 Lời nói
+                            </button>
+                            <button class="quick-input-button" type="button" data-quick-insert="action">
+                                ⚡ Hành động
+                            </button>
+                            <button class="quick-input-button" type="button" data-quick-insert="event">
+                                ✦ Sự việc
+                            </button>
+                            <button class="quick-input-button" type="button" data-quick-insert="message">
+                                ✉ Tin nhắn nhanh
                             </button>
                         </div>
 
@@ -1307,11 +1393,35 @@
         let firebaseDatabase = null;
         let currentUser = null;
 
+        function createEmptyNarrativeState() {
+            return {
+                trung: "",
+                ngoc: "",
+                shared: ""
+            };
+        }
+
+        function normalizeNarrativeState(narrativeState) {
+            return {
+                trung: narrativeState && typeof narrativeState.trung === "string"
+                    ? narrativeState.trung.trim()
+                    : "",
+                ngoc: narrativeState && typeof narrativeState.ngoc === "string"
+                    ? narrativeState.ngoc.trim()
+                    : "",
+                shared: narrativeState && typeof narrativeState.shared === "string"
+                    ? narrativeState.shared.trim()
+                    : ""
+            };
+        }
+
         let storyData = {
             username: "",
             role: "",
             worldLore: "",
-            chapters: []
+            chapters: [],
+            characterMemory: createEmptyNarrativeState(),
+            characterPsychology: createEmptyNarrativeState()
         };
 
         const authenticationScreen = document.getElementById("authenticationScreen");
@@ -1559,6 +1669,22 @@
             illustrationPlaceholder.style.display = "none";
         }
 
+        function renderNarrativeState() {
+            const characterMemory = normalizeNarrativeState(storyData.characterMemory);
+            const characterPsychology = normalizeNarrativeState(storyData.characterPsychology);
+
+            trungMemoryText.textContent =
+                characterMemory.trung || "Chưa có ký ức nổi bật.";
+            ngocMemoryText.textContent =
+                characterMemory.ngoc || "Chưa có ký ức nổi bật.";
+            sharedMemoryText.textContent =
+                characterMemory.shared || "Hành trình của hai người sắp bắt đầu.";
+            trungPsychologyText.textContent =
+                characterPsychology.trung || "Điềm tĩnh, quan sát thế giới xung quanh.";
+            ngocPsychologyText.textContent =
+                characterPsychology.ngoc || "Tỉnh táo, sẵn sàng thích nghi.";
+        }
+
         function renderLoadedStory() {
             selectRoleInInterface(storyData.role);
             worldIdea.value = storyData.worldLore || "";
@@ -1569,6 +1695,7 @@
 
             renderStoryHistory();
             renderLatestIllustration();
+            renderNarrativeState();
             updateAccountStatus();
         }
 
@@ -1598,6 +1725,8 @@
                 role: storyData.role,
                 worldLore: storyData.worldLore,
                 chapters: storyData.chapters,
+                characterMemory: storyData.characterMemory,
+                characterPsychology: storyData.characterPsychology,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             };
 
@@ -1636,7 +1765,9 @@
                         username: usernameFromEmail,
                         role: "",
                         worldLore: "",
-                        chapters: []
+                        chapters: [],
+                        characterMemory: createEmptyNarrativeState(),
+                        characterPsychology: createEmptyNarrativeState()
                     };
 
                     updateContinueJourneyButton();
@@ -1657,7 +1788,9 @@
                                 imageUrl: chapter.imageUrl || ""
                             };
                         })
-                        : []
+                        : [],
+                    characterMemory: normalizeNarrativeState(savedStory.characterMemory),
+                    characterPsychology: normalizeNarrativeState(savedStory.characterPsychology)
                 };
 
                 renderLoadedStory();
@@ -1679,7 +1812,9 @@
                 username: username.trim(),
                 role: "",
                 worldLore: "",
-                chapters: []
+                chapters: [],
+                characterMemory: createEmptyNarrativeState(),
+                characterPsychology: createEmptyNarrativeState()
             };
 
             await saveStoryToFirebase();
@@ -1802,7 +1937,9 @@
                     username: "",
                     role: "",
                     worldLore: "",
-                    chapters: []
+                    chapters: [],
+                    characterMemory: createEmptyNarrativeState(),
+                    characterPsychology: createEmptyNarrativeState()
                 };
 
                 updateAccountStatus();
@@ -1856,6 +1993,17 @@
         async function continueSavedJourney() {
             if (!hasSavedJourney()) {
                 showWorldMessage("Chưa có hành trình nào để tiếp tục.", true);
+                return;
+            }
+
+            const storyHasNoChapters =
+                !Array.isArray(storyData.chapters) || storyData.chapters.length === 0;
+
+            if (storyHasNoChapters) {
+                showWorldMessage("AI đang tạo chương mở đầu cho thế giới này...");
+                await generateNextScene(
+                    "Hãy viết cảnh mở đầu, nơi biến cố đầu tiên buộc Trung và Ngọc phải hành động cùng nhau."
+                );
                 return;
             }
 
@@ -1925,6 +2073,11 @@
         const freeActionField = document.getElementById("freeActionField");
         const sendActionButton = document.getElementById("sendActionButton");
         const readerMessage = document.getElementById("readerMessage");
+        const trungMemoryText = document.getElementById("trungMemoryText");
+        const ngocMemoryText = document.getElementById("ngocMemoryText");
+        const sharedMemoryText = document.getElementById("sharedMemoryText");
+        const trungPsychologyText = document.getElementById("trungPsychologyText");
+        const ngocPsychologyText = document.getElementById("ngocPsychologyText");
         const openApiKeyModalButton = document.getElementById("openApiKeyModalButton");
         const apiKeyModal = document.getElementById("apiKeyModal");
         const geminiApiKeyField = document.getElementById("geminiApiKeyField");
@@ -1990,6 +2143,53 @@
             readerMessage.style.color = isErrorMessage
                 ? "var(--danger-color)"
                 : "var(--text-muted)";
+        }
+
+        function insertQuickStoryFormat(formatType) {
+            const quickFormats = {
+                dialogue: {
+                    text: "💬 Lời nói: “ ”",
+                    cursorOffset: 12
+                },
+                action: {
+                    text: "⚡ Hành động: ",
+                    cursorOffset: 14
+                },
+                event: {
+                    text: "✦ Sự việc đang diễn ra: ",
+                    cursorOffset: 23
+                },
+                message: {
+                    text: "✉ Tin nhắn gửi tới [người nhận]: “ ”",
+                    cursorOffset: 18
+                }
+            };
+
+            const selectedFormat = quickFormats[formatType];
+
+            if (!selectedFormat) {
+                return;
+            }
+
+            const selectionStart = freeActionField.selectionStart;
+            const selectionEnd = freeActionField.selectionEnd;
+            const textBeforeSelection = freeActionField.value.slice(0, selectionStart);
+            const textAfterSelection = freeActionField.value.slice(selectionEnd);
+            const shouldAddLineBreak =
+                textBeforeSelection.length > 0 && !textBeforeSelection.endsWith("\n");
+            const lineBreak = shouldAddLineBreak ? "\n" : "";
+            const insertedText = lineBreak + selectedFormat.text;
+
+            freeActionField.value =
+                textBeforeSelection + insertedText + textAfterSelection;
+
+            const cursorPosition =
+                textBeforeSelection.length +
+                lineBreak.length +
+                selectedFormat.cursorOffset;
+
+            freeActionField.focus();
+            freeActionField.setSelectionRange(cursorPosition, cursorPosition);
         }
 
         async function callGeminiApi(promptText, expectsJsonResponse = false) {
@@ -2147,6 +2347,31 @@
             return "Người chơi đang nhập vai Lê Nho Đức Trung.";
         }
 
+        function formatNarrativeStateForPrompt(narrativeState, title) {
+            const normalizedState = normalizeNarrativeState(narrativeState);
+
+            return `${title}:\n` +
+                `- Lê Nho Đức Trung: ${normalizedState.trung || "Chưa có dữ kiện."}\n` +
+                `- Nguyễn Trọng Bảo Ngọc: ${normalizedState.ngoc || "Chưa có dữ kiện."}\n` +
+                `- Chung: ${normalizedState.shared || "Chưa có dữ kiện."}`;
+        }
+
+        function updateNarrativeStateFromGeneratedScene(generatedScene) {
+            if (generatedScene.memoryState) {
+                storyData.characterMemory = normalizeNarrativeState(
+                    generatedScene.memoryState
+                );
+            }
+
+            if (generatedScene.psychologyState) {
+                storyData.characterPsychology = normalizeNarrativeState(
+                    generatedScene.psychologyState
+                );
+            }
+
+            renderNarrativeState();
+        }
+
         async function generateWorld() {
             if (!currentUser) {
                 showWorldMessage("Bạn cần đăng nhập trước khi tạo thế giới.", true);
@@ -2205,6 +2430,8 @@ Phần thiết lập cần có:
                 storyData.role = selectedRole;
                 storyData.worldLore = generatedWorldLore;
                 storyData.chapters = [];
+                storyData.characterMemory = createEmptyNarrativeState();
+                storyData.characterPsychology = createEmptyNarrativeState();
                 currentSceneImagePrompt = "";
                 currentSuggestedChoices = [];
 
@@ -2263,6 +2490,10 @@ ${storyData.worldLore}
 VAI TRÒ NGƯỜI CHƠI:
 ${getRoleDescription()}
 
+${formatNarrativeStateForPrompt(storyData.characterMemory, "KÝ ỨC CỐT LÕI ĐÃ XÁC LẬP")}
+
+${formatNarrativeStateForPrompt(storyData.characterPsychology, "TÂM LÝ HIỆN TẠI")}
+
 NĂM ĐOẠN GẦN NHẤT:
 ${storyContext}
 
@@ -2278,6 +2509,9 @@ QUY TẮC CỐT TRUYỆN BẮT BUỘC:
 - Đoạn truyện mới phải dài từ 200 đến 300 từ tiếng Việt.
 - Không lặp lại nguyên văn các đoạn truyện cũ.
 - Kết thúc ở một thời điểm căng thẳng, phù hợp để người chơi quyết định hành động tiếp theo.
+- Ký ức và tâm lý ở trên là dữ kiện chính thức. Phải giữ chúng nhất quán, thể hiện chúng qua suy nghĩ, phản ứng, cử chỉ, lời nói và lựa chọn của nhân vật; không chỉ kể sự kiện bên ngoài.
+- Hành động hoặc lời thoại người chơi chọn là ý định bắt buộc của lượt này. Cảnh mới phải cho thấy rõ nó đã xảy ra hoặc đã tác động cụ thể đến diễn biến. Không được bỏ qua, thay thế hay làm cho nó vô nghĩa.
+- Sau cảnh truyện, hãy cập nhật ký ức và tâm lý thành bản tóm tắt ngắn, giàu cảm xúc, chính xác với thay đổi vừa xảy ra.
 
 Chỉ trả về JSON thuần hợp lệ, không Markdown, không giải thích thêm, theo chính xác cấu trúc:
 {
@@ -2287,7 +2521,17 @@ Chỉ trả về JSON thuần hợp lệ, không Markdown, không giải thích 
     "Gợi ý hành động thứ nhất bằng tiếng Việt",
     "Gợi ý hành động thứ hai bằng tiếng Việt",
     "Gợi ý hành động thứ ba bằng tiếng Việt"
-  ]
+  ],
+  "memoryState": {
+    "trung": "Ký ức hoặc điều Trung đang khắc ghi, tối đa 35 từ",
+    "ngoc": "Ký ức hoặc điều Ngọc đang khắc ghi, tối đa 35 từ",
+    "shared": "Ký ức chung hoặc hệ quả quan trọng, tối đa 35 từ"
+  },
+  "psychologyState": {
+    "trung": "Tâm lý hiện tại của Trung, tối đa 30 từ",
+    "ngoc": "Tâm lý hiện tại của Ngọc, tối đa 30 từ",
+    "shared": "Sức căng cảm xúc giữa hai người, tối đa 30 từ"
+  }
 }
             `.trim();
 
@@ -2314,6 +2558,7 @@ Chỉ trả về JSON thuần hợp lệ, không Markdown, không giải thích 
                         ? generatedScene.imagePrompt.trim()
                         : "";
 
+                updateNarrativeStateFromGeneratedScene(generatedScene);
                 addStoryChapter(generatedScene.storyText);
 
                 renderSuggestedChoices(generatedScene.choices);
@@ -2459,6 +2704,12 @@ Chỉ trả về JSON thuần hợp lệ, không Markdown, không giải thích 
             if (event.target === apiKeyModal) {
                 closeApiKeyModal();
             }
+        });
+
+        document.querySelectorAll("[data-quick-insert]").forEach(function (quickInputButton) {
+            quickInputButton.addEventListener("click", function () {
+                insertQuickStoryFormat(quickInputButton.dataset.quickInsert);
+            });
         });
 
         sendActionButton.addEventListener("click", handleFreeActionSubmission);
